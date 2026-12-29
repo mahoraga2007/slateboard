@@ -13,6 +13,7 @@ A clean, modern online whiteboard with switchable **dot** and **graph paper** ba
   - **Protractor (180°):** Dual degree scales, draggable sightline arm, arc snapping, and one-click **Stamp angle**.
   - **Set Squares (`45°` & `30°/60°`):** Drafting triangles with cm markings and magnetic pen edge snapping.
   - **Compass:** Reposition pivot needle, adjust radius, sweep exact arcs, or stamp a full 360° circle.
+- **2-Person Live Room (WebRTC P2P):** Click **Live** to create a room code & shareable `?room=` link. Real-time drawing, sticky notes, shapes, checklists, images, backgrounds, and optional Geometry Box sync with live named cursor—no login or server required.
 - **Exports & Persistence:** Undo/redo, duplicate, auto-save in browser `localStorage`, and high-DPI PNG export (with grid or transparent).
 
 ## Running locally

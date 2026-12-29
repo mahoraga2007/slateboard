@@ -6,6 +6,7 @@
   <title>SlateBoard — Whiteboard &amp; Geometry Box</title>
   <meta name="description" content="SlateBoard is a free, clean modern online whiteboard with dot and graph paper grids, sticky notes, shapes, checklists, image paste, and an interactive Geometry Box (ruler, protractor, set squares, compass)." />
   <meta name="theme-color" content="#2563eb" />
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563eb'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 48l16-16 6 6-16 16-6-6z'/%3E%3Cpath d='M46 34l-3-16-23-6 6 23 16 3 4-4z'/%3E%3Cpath d='M20 12l13 13'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -396,6 +397,78 @@
     .hover\:underline:hover { text-decoration: underline; }
     button { font-family: inherit; }
 
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #94a3b8;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .live-dot.connecting { background: #f59e0b; animation: livePulse 1.2s infinite; }
+    .live-dot.connected { background: #10b981; animation: livePulse 1.8s infinite; }
+    .live-btn-connected {
+      background: rgba(16, 185, 129, 0.14) !important;
+      color: #059669 !important;
+      font-weight: 600 !important;
+    }
+    html.ui-dark .live-btn-connected { color: #34d399 !important; }
+    .live-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: transparent;
+      color: var(--ui-text);
+      font-size: 12.5px;
+      outline: none;
+      font-family: inherit;
+    }
+    .live-input:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.16); }
+    .live-primary-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, transform 90ms ease;
+    }
+    .live-primary-btn:hover { background: #1d4ed8; }
+    .live-primary-btn:active { transform: scale(0.98); }
+    .live-secondary-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: transparent;
+      color: var(--ui-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease;
+    }
+    .live-secondary-btn:hover { background: var(--ui-hover); }
+    .live-code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px dashed var(--ui-border);
+      background: var(--ui-hover);
+      text-align: center;
+      user-select: all;
+    }
+
     @media (max-width: 640px) {
       .tool-btn { width: 35px; height: 35px; }
       .tool-btn .kbd { display: none; }
@@ -561,6 +634,70 @@
           </div>
           <div class="mt-2 pt-2 border-t px-1 text-[11px] leading-snug" style="border-color: var(--ui-border); color: var(--ui-muted);">
             Tip: Use the <strong>Pen</strong> near any edge to magnetically snap straight lines. Hold <strong>Shift</strong> while rotating for 1° precision.
+          </div>
+        </div>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <!-- 2-Person Live Room Toggle -->
+      <div class="relative">
+        <button id="btn-live-menu" class="seg-btn !px-2.5 !py-1.5" title="Live 2-person whiteboard">
+          <span id="live-status-dot" class="live-dot"></span>
+          <span id="live-btn-label" class="hide-xs">Live</span>
+        </button>
+
+        <div id="live-popover" class="popover hidden absolute right-0 top-[46px] p-3 w-[274px] z-50">
+          <div class="flex items-center justify-between pb-2 mb-2.5 border-b" style="border-color: var(--ui-border);">
+            <span class="text-xs font-semibold flex items-center gap-1.5">
+              <span id="live-pop-dot" class="live-dot"></span>
+              Live Room (2 people)
+            </span>
+            <span id="live-latency" class="text-[11px] font-mono tabular-nums" style="color: var(--ui-muted);">Offline</span>
+          </div>
+
+          <!-- Setup view (when not in a room) -->
+          <div id="live-setup-view" class="space-y-0.5">
+            <label class="block text-[11px] font-semibold mb-1" style="color: var(--ui-muted);">Your name</label>
+            <input id="live-name-input" type="text" maxlength="20" placeholder="Your name" class="live-input mb-2.5" />
+
+            <button id="btn-live-create" class="live-primary-btn mb-2.5">Create Live Room</button>
+
+            <div class="text-[11px] font-semibold mb-1" style="color: var(--ui-muted);">Or join with code / link</div>
+            <div class="flex gap-1.5">
+              <input id="live-join-input" type="text" placeholder="e.g. SB4829" class="live-input" />
+              <button id="btn-live-join" class="live-secondary-btn">Join</button>
+            </div>
+            <div id="live-error-msg" class="hidden text-[11px] mt-2" style="color:#dc2626;"></div>
+          </div>
+
+          <!-- Connected / Hosting view -->
+          <div id="live-active-view" class="hidden">
+            <div class="text-[11px] font-semibold mb-1" style="color: var(--ui-muted);">Share this room code or link</div>
+            <div class="flex items-center gap-1.5 mb-2.5">
+              <div id="live-room-code" class="live-code-box flex-1">------</div>
+              <button id="btn-live-copy-link" class="live-secondary-btn">Copy link</button>
+            </div>
+
+            <div id="live-peer-status" class="text-xs px-2.5 py-2 rounded-lg mb-2.5 flex items-center justify-between" style="background: var(--ui-hover);">
+              <span id="live-peer-label" class="font-medium truncate">Waiting for friend…</span>
+              <span id="live-count-badge" class="text-[11px] font-semibold tabular-nums" style="color:var(--ui-muted);">1/2</span>
+            </div>
+
+            <label class="flex items-center justify-between text-xs py-1 cursor-pointer select-none">
+              <span>Sync Geometry Box tools</span>
+              <input id="chk-live-geo" type="checkbox" checked class="accent-blue-600 w-4 h-4 cursor-pointer" />
+            </label>
+            <label class="flex items-center justify-between text-xs py-1 mb-2 cursor-pointer select-none">
+              <span>Show friend's cursor</span>
+              <input id="chk-live-cursor" type="checkbox" checked class="accent-blue-600 w-4 h-4 cursor-pointer" />
+            </label>
+
+            <button id="btn-live-leave" class="live-secondary-btn" style="width:100%; color:#dc2626;">Leave Live Room</button>
+          </div>
+
+          <div class="mt-2.5 pt-2 border-t text-[11px] leading-snug" style="border-color: var(--ui-border); color: var(--ui-muted);">
+            Direct peer-to-peer connection. No account needed—works across phones &amp; laptops.
           </div>
         </div>
       </div>
@@ -829,6 +966,7 @@
       historyIdx = history.length - 1;
       updateUndoRedoUI();
       scheduleSave();
+      if (!isApplyingRemote && typeof broadcastBoardDiff === 'function') broadcastBoardDiff();
     }
 
     function undo() {
@@ -843,6 +981,7 @@
       updatePropsBar();
       requestRender();
       scheduleSave();
+      if (!isApplyingRemote && typeof broadcastBoardDiff === 'function') broadcastBoardDiff();
     }
 
     function redo() {
@@ -857,6 +996,7 @@
       updatePropsBar();
       requestRender();
       scheduleSave();
+      if (!isApplyingRemote && typeof broadcastBoardDiff === 'function') broadcastBoardDiff();
     }
 
     function updateUndoRedoUI() {
@@ -1018,20 +1158,21 @@
         updateGeoBadge();
         requestRender();
         scheduleSave();
+        if (typeof broadcastGeoTools === 'function') broadcastGeoTools();
         return;
       }
       const c = state.camera;
       let tool = null;
       if (type === 'ruler') {
-        tool = { id: uid('geo'), type: 'ruler', x: c.x - 240, y: c.y + 40, angle: 0, length: 12 * PX_PER_CM, height: 68 };
+        tool = { id: uid('geo'), type: 'ruler', x: c.x - 240, y: c.y + 155, angle: 0, length: 12 * PX_PER_CM, height: 68 };
       } else if (type === 'protractor') {
-        tool = { id: uid('geo'), type: 'protractor', x: c.x, y: c.y + 60, angle: 0, radius: 190, armDeg: 60 };
+        tool = { id: uid('geo'), type: 'protractor', x: c.x, y: c.y + 20, angle: 0, radius: 175, armDeg: 60 };
       } else if (type === 'set45') {
-        tool = { id: uid('geo'), type: 'set45', x: c.x - 140, y: c.y + 130, angle: 0, size: 280 };
+        tool = { id: uid('geo'), type: 'set45', x: c.x - 360, y: c.y + 110, angle: 0, size: 250 };
       } else if (type === 'set30') {
-        tool = { id: uid('geo'), type: 'set30', x: c.x - 90, y: c.y + 150, angle: 0, size: 320 };
+        tool = { id: uid('geo'), type: 'set30', x: c.x + 170, y: c.y + 120, angle: 0, size: 290 };
       } else if (type === 'compass') {
-        tool = { id: uid('geo'), type: 'compass', x: c.x, y: c.y, angle: -Math.PI / 5, radius: 120 };
+        tool = { id: uid('geo'), type: 'compass', x: c.x + 210, y: c.y - 30, angle: -Math.PI / 5, radius: 110 };
       }
       if (tool) {
         state.geoTools.push(tool);
@@ -1039,6 +1180,7 @@
         updateGeoBadge();
         requestRender();
         scheduleSave();
+        if (typeof broadcastGeoTools === 'function') broadcastGeoTools();
         showToast(type === 'compass' ? 'Drag needle to move, orange ring to sweep arc!' : 'Tool ready — Pen snaps to edges!');
       }
     }
@@ -2479,6 +2621,9 @@
         ctx.restore();
       }
 
+      // Remote live cursor (2-person collaboration)
+      if (typeof drawRemoteCursor === 'function') drawRemoteCursor();
+
       // Live snap/measurement badge
       if (snapHint) {
         const p = worldToScreen(snapHint.x, snapHint.y);
@@ -2798,6 +2943,7 @@
 
     function onPointerMove(e) {
       updatePointer(e);
+      if (typeof streamLiveCursor === 'function') streamLiveCursor(pointer.wx, pointer.wy);
 
       // Update checklist hover ×
       hoverChecklistRemove = null;
@@ -2859,6 +3005,7 @@
         const last = pts[pts.length - 1];
         if (dist(pt.x, pt.y, last.x, last.y) > (dragCtx.snap ? 1 : 2.2 / state.camera.zoom)) {
           pts.push(pt);
+          if (typeof streamLiveStroke === 'function') streamLiveStroke(dragCtx.stroke, pt);
           requestRender();
         }
         return;
@@ -2935,6 +3082,7 @@
           }
         }
         syncConnectedArrows();
+        if (typeof streamLiveItems === 'function') streamLiveItems(dragCtx.origs.map(o => o.obj));
         requestRender();
         return;
       }
@@ -2981,6 +3129,7 @@
       if (dragMode === 'geo-move') {
         dragCtx.g.x = pointer.wx - dragCtx.ox;
         dragCtx.g.y = pointer.wy - dragCtx.oy;
+        if (typeof streamLiveGeo === 'function') streamLiveGeo();
         requestRender();
         return;
       }
@@ -2992,6 +3141,7 @@
         dragCtx.g.angle = a;
         const d = Math.round(((deg(a) % 360) + 360) % 360);
         snapHint = { x: pointer.wx, y: pointer.wy, text: `${d > 180 ? d - 360 : d}°` };
+        if (typeof streamLiveGeo === 'function') streamLiveGeo();
         requestRender();
         return;
       }
@@ -3011,6 +3161,7 @@
         g.armDeg = d;
         snapHint = { x: pointer.wx, y: pointer.wy, text: `${Math.round(d)}°` };
         updateGeoHud();
+        if (typeof streamLiveGeo === 'function') streamLiveGeo();
         requestRender();
         return;
       }
@@ -3020,6 +3171,7 @@
         g.radius = r;
         snapHint = { x: pointer.wx, y: pointer.wy, text: `r = ${(r / PX_PER_CM).toFixed(1)} cm` };
         updateGeoHud();
+        if (typeof streamLiveGeo === 'function') streamLiveGeo();
         requestRender();
         return;
       }
@@ -3041,6 +3193,8 @@
           arc.endAngle = arc.startAngle + dragCtx.accum; arc.ccw = true;
         }
         snapHint = { x: pointer.wx, y: pointer.wy, text: `${Math.min(360, Math.round(Math.abs(deg(dragCtx.accum))))}°  ·  r=${(g.radius / PX_PER_CM).toFixed(1)}cm` };
+        if (typeof streamLiveItems === 'function') streamLiveItems([arc]);
+        if (typeof streamLiveGeo === 'function') streamLiveGeo();
         requestRender();
         return;
       }
@@ -3082,6 +3236,7 @@
         }
       } else if (mode.startsWith('geo-') || mode === 'protractor-arm' || mode === 'compass-radius') {
         scheduleSave();
+        if (typeof broadcastGeoTools === 'function') broadcastGeoTools();
       } else if (mode === 'marquee' && marqueeRect) {
         const mr = marqueeRect;
         for (const it of state.items) {
@@ -3198,6 +3353,7 @@
       document.getElementById('bg-popover').classList.add('hidden');
       document.getElementById('geo-popover').classList.add('hidden');
       document.getElementById('export-popover').classList.add('hidden');
+      document.getElementById('live-popover').classList.add('hidden');
     }
 
     function setTool(t) {
@@ -3588,7 +3744,7 @@
 
     document.getElementById('btn-undo').addEventListener('click', undo);
     document.getElementById('btn-redo').addEventListener('click', redo);
-    titleInput.addEventListener('input', () => { state.title = titleInput.value; scheduleSave(); });
+    titleInput.addEventListener('input', () => { state.title = titleInput.value; scheduleSave(); if (typeof broadcastMeta === 'function') broadcastMeta(); });
 
     // Background popover
     document.getElementById('btn-bg-menu').addEventListener('click', e => {
@@ -3596,6 +3752,8 @@
       document.getElementById('bg-popover').classList.toggle('hidden');
       document.getElementById('geo-popover').classList.add('hidden');
       document.getElementById('export-popover').classList.add('hidden');
+      document.getElementById('live-popover').classList.add('hidden');
+      document.getElementById('live-popover').classList.add('hidden');
     });
     document.querySelectorAll('.grid-opt').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3603,6 +3761,7 @@
         updateGridUI();
         requestRender();
         scheduleSave();
+        if (typeof broadcastMeta === 'function') broadcastMeta();
       });
     });
     document.querySelectorAll('.surface-opt').forEach(btn => {
@@ -3615,6 +3774,7 @@
         }
         applySurfaceTheme();
         scheduleSave();
+        if (typeof broadcastMeta === 'function') broadcastMeta();
       });
     });
     document.getElementById('chk-snap-grid').addEventListener('change', e => {
@@ -3629,6 +3789,8 @@
       document.getElementById('geo-popover').classList.toggle('hidden');
       document.getElementById('bg-popover').classList.add('hidden');
       document.getElementById('export-popover').classList.add('hidden');
+      document.getElementById('live-popover').classList.add('hidden');
+      document.getElementById('live-popover').classList.add('hidden');
     });
     document.querySelectorAll('[data-geo]').forEach(btn => {
       btn.addEventListener('click', () => toggleGeoTool(btn.dataset.geo));
@@ -3639,6 +3801,7 @@
       updateGeoBadge();
       requestRender();
       scheduleSave();
+      if (typeof broadcastGeoTools === 'function') broadcastGeoTools();
     });
 
     // Export popover
@@ -3647,6 +3810,7 @@
       document.getElementById('export-popover').classList.toggle('hidden');
       document.getElementById('bg-popover').classList.add('hidden');
       document.getElementById('geo-popover').classList.add('hidden');
+      document.getElementById('live-popover').classList.add('hidden');
     });
     document.getElementById('btn-export-png').addEventListener('click', () => { closeAllPopovers(); exportPNG(true); });
     document.getElementById('btn-export-png-clean').addEventListener('click', () => { closeAllPopovers(); exportPNG(false); });
@@ -3672,15 +3836,638 @@
 
     // Close popovers on outside click
     document.addEventListener('click', e => {
-      if (!e.target.closest('.popover') && !e.target.closest('#btn-bg-menu') && !e.target.closest('#btn-geo-box') && !e.target.closest('#btn-export-menu')) {
+      if (!e.target.closest('.popover') && !e.target.closest('#btn-bg-menu') && !e.target.closest('#btn-geo-box') && !e.target.closest('#btn-export-menu') && !e.target.closest('#btn-live-menu')) {
         closeAllPopovers();
       }
+    });
+
+
+    // =========================================================
+    // 2-PERSON LIVE COLLABORATION (WebRTC via PeerJS, chunked)
+    // =========================================================
+    const LIVE_PREFIX = 'slateboard-room-v1-';
+    const LIVE_CHUNK_SIZE = 14000;
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' },
+        ]
+      }
+    };
+
+    let isApplyingRemote = false;
+    let live = {
+      peer: null,
+      conn: null,
+      role: null,         // 'host' | 'guest' | null
+      roomCode: '',
+      status: 'offline',  // 'offline' | 'connecting' | 'waiting' | 'connected'
+      myName: localStorage.getItem('slateboard_live_name') || ('Guest ' + Math.floor(10 + Math.random() * 89)),
+      myColor: localStorage.getItem('slateboard_live_color') || '#10b981',
+      peerName: 'Friend',
+      peerColor: '#f59e0b',
+      syncGeo: true,
+      showCursor: true,
+      remoteCursor: null, // { x, y, name, color, ts }
+      lastSyncedMap: new Map(),
+      lastSyncedOrder: [],
+      pendingChunks: new Map(), // msgId -> { parts: [], got: 0, total }
+      pingTimer: null,
+      lastCursorSent: 0,
+      lastStrokeSent: 0,
+      lastItemsSent: 0,
+      lastGeoSent: 0,
+      strokeQueue: new Map(),
+      latencyMs: null,
+    };
+
+    const liveNameInput = document.getElementById('live-name-input');
+    const liveJoinInput = document.getElementById('live-join-input');
+    const liveErrEl = document.getElementById('live-error-msg');
+    liveNameInput.value = live.myName;
+
+    function snapshotSyncBaseline() {
+      live.lastSyncedMap = new Map();
+      live.lastSyncedOrder = [];
+      for (const it of state.items) {
+        live.lastSyncedMap.set(it.id, JSON.stringify(it));
+        live.lastSyncedOrder.push(it.id);
+      }
+    }
+
+    function makeRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = 'SB';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function extractRoomCode(raw) {
+      const t = (raw || '').trim();
+      if (!t) return '';
+      try {
+        if (t.includes('room=')) {
+          const u = new URL(t, location.href);
+          return (u.searchParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+        }
+      } catch (e) {}
+      return t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    }
+
+    function getInviteUrl() {
+      const u = new URL(location.href);
+      u.searchParams.set('room', live.roomCode);
+      u.hash = '';
+      return u.toString();
+    }
+
+    function showLiveError(msg) {
+      if (!msg) { liveErrEl.classList.add('hidden'); liveErrEl.textContent = ''; return; }
+      liveErrEl.textContent = msg;
+      liveErrEl.classList.remove('hidden');
+    }
+
+    function updateLiveUI() {
+      const btn = document.getElementById('btn-live-menu');
+      const dot = document.getElementById('live-status-dot');
+      const pdot = document.getElementById('live-pop-dot');
+      const lbl = document.getElementById('live-btn-label');
+      const lat = document.getElementById('live-latency');
+      const setupView = document.getElementById('live-setup-view');
+      const activeView = document.getElementById('live-active-view');
+      const codeEl = document.getElementById('live-room-code');
+      const peerLbl = document.getElementById('live-peer-label');
+      const countBadge = document.getElementById('live-count-badge');
+
+      dot.className = 'live-dot';
+      pdot.className = 'live-dot';
+      btn.classList.remove('live-btn-connected');
+
+      if (live.status === 'offline') {
+        lbl.textContent = 'Live';
+        lat.textContent = 'Offline';
+        setupView.classList.remove('hidden');
+        activeView.classList.add('hidden');
+      } else if (live.status === 'connecting' || live.status === 'waiting') {
+        dot.classList.add('connecting');
+        pdot.classList.add('connecting');
+        lbl.textContent = live.status === 'waiting' ? 'Waiting…' : 'Connecting…';
+        lat.textContent = live.status === 'waiting' ? '1/2 online' : 'Connecting…';
+        setupView.classList.add('hidden');
+        activeView.classList.remove('hidden');
+        codeEl.textContent = live.roomCode;
+        peerLbl.textContent = live.status === 'waiting' ? 'Waiting for friend to join…' : 'Connecting to room…';
+        countBadge.textContent = '1/2';
+      } else if (live.status === 'connected') {
+        dot.classList.add('connected');
+        pdot.classList.add('connected');
+        btn.classList.add('live-btn-connected');
+        lbl.textContent = 'Live · 2/2';
+        lat.textContent = live.latencyMs !== null ? `${live.latencyMs} ms` : 'Connected';
+        setupView.classList.add('hidden');
+        activeView.classList.remove('hidden');
+        codeEl.textContent = live.roomCode;
+        peerLbl.textContent = `Connected with ${live.peerName}`;
+        countBadge.textContent = '2/2';
+      }
+    }
+
+    function sendRaw(msgObj) {
+      if (!live.conn || !live.conn.open) return;
+      try {
+        const str = JSON.stringify(msgObj);
+        if (str.length <= LIVE_CHUNK_SIZE) {
+          live.conn.send({ __t: 'json', data: str });
+        } else {
+          const id = uid('ck');
+          const total = Math.ceil(str.length / LIVE_CHUNK_SIZE);
+          for (let i = 0; i < total; i++) {
+            live.conn.send({
+              __t: 'chunk', id, idx: i, total,
+              data: str.slice(i * LIVE_CHUNK_SIZE, (i + 1) * LIVE_CHUNK_SIZE)
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function handleIncomingEnvelope(env) {
+      if (!env) return;
+      if (env.__t === 'json') {
+        try { handleLiveMessage(JSON.parse(env.data)); } catch (e) {}
+      } else if (env.__t === 'chunk') {
+        let entry = live.pendingChunks.get(env.id);
+        if (!entry) {
+          entry = { parts: new Array(env.total), got: 0, total: env.total };
+          live.pendingChunks.set(env.id, entry);
+        }
+        if (entry.parts[env.idx] === undefined) {
+          entry.parts[env.idx] = env.data;
+          entry.got++;
+        }
+        if (entry.got === entry.total) {
+          live.pendingChunks.delete(env.id);
+          try { handleLiveMessage(JSON.parse(entry.parts.join(''))); } catch (e) {}
+        }
+      }
+    }
+
+    function handleLiveMessage(msg) {
+      if (!msg || !msg.type) return;
+
+      if (msg.type === 'hello') {
+        live.peerName = msg.name || 'Friend';
+        live.peerColor = msg.color || '#f59e0b';
+        updateLiveUI();
+        return;
+      }
+
+      if (msg.type === 'ping') {
+        sendRaw({ type: 'pong', ts: msg.ts });
+        return;
+      }
+      if (msg.type === 'pong') {
+        live.latencyMs = Math.max(1, Date.now() - msg.ts);
+        updateLiveUI();
+        return;
+      }
+
+      if (msg.type === 'cursor') {
+        if (!live.showCursor) return;
+        live.remoteCursor = { x: msg.x, y: msg.y, name: msg.name || live.peerName, color: msg.color || live.peerColor, ts: Date.now() };
+        requestRender();
+        return;
+      }
+
+      isApplyingRemote = true;
+      try {
+        if (msg.type === 'welcome_snapshot') {
+          commitEditor();
+          state.items = Array.isArray(msg.items) ? msg.items : [];
+          if (msg.grid) state.grid = msg.grid;
+          if (msg.surface && SURFACES[msg.surface]) state.surface = msg.surface;
+          if (typeof msg.title === 'string') { state.title = msg.title; titleInput.value = msg.title; }
+          if (live.syncGeo && Array.isArray(msg.geoTools)) state.geoTools = msg.geoTools;
+          preloadImages();
+          applySurfaceTheme();
+          updateGridUI();
+          updateGeoBadge();
+          selectedIds.clear();
+          snapshotSyncBaseline();
+          pushHistory();
+          requestRender();
+          showToast(`Synced with ${live.peerName}'s board`);
+        } else if (msg.type === 'stroke_start') {
+          const exists = state.items.find(x => x.id === msg.item.id);
+          if (!exists) {
+            state.items.push(msg.item);
+            requestRender();
+          }
+        } else if (msg.type === 'stroke_append') {
+          let it = state.items.find(x => x.id === msg.id);
+          if (!it && msg.base) {
+            it = msg.base;
+            state.items.push(it);
+          }
+          if (it && it.points && Array.isArray(msg.pts)) {
+            it.points.push(...msg.pts);
+            requestRender();
+          }
+        } else if (msg.type === 'item_upsert') {
+          for (const item of msg.items) {
+            const idx = state.items.findIndex(x => x.id === item.id);
+            if (idx >= 0) {
+              if (item.type === 'image' && state.items[idx].src === item.src && imageCache.has(item.id)) {
+                // reuse cached HTMLImageElement
+              } else if (item.type === 'image') {
+                imageCache.delete(item.id);
+              }
+              state.items[idx] = item;
+            } else {
+              state.items.push(item);
+            }
+          }
+          preloadImages();
+          snapshotSyncBaseline();
+          pushHistory();
+          requestRender();
+        } else if (msg.type === 'item_live') {
+          for (const item of msg.items) {
+            const idx = state.items.findIndex(x => x.id === item.id);
+            if (idx >= 0) state.items[idx] = item;
+            else state.items.push(item);
+          }
+          syncConnectedArrows();
+          requestRender();
+        } else if (msg.type === 'item_delete') {
+          const del = new Set(msg.ids || []);
+          state.items = state.items.filter(x => !del.has(x.id));
+          for (const id of del) selectedIds.delete(id);
+          snapshotSyncBaseline();
+          pushHistory();
+          updatePropsBar();
+          requestRender();
+        } else if (msg.type === 'item_reorder') {
+          const map = new Map(state.items.map(x => [x.id, x]));
+          const next = [];
+          for (const id of msg.order) { if (map.has(id)) { next.push(map.get(id)); map.delete(id); } }
+          for (const rest of map.values()) next.push(rest);
+          state.items = next;
+          snapshotSyncBaseline();
+          pushHistory();
+          requestRender();
+        } else if (msg.type === 'meta_update') {
+          if (msg.grid && msg.grid !== state.grid) { state.grid = msg.grid; updateGridUI(); }
+          if (msg.surface && SURFACES[msg.surface] && msg.surface !== state.surface) { state.surface = msg.surface; applySurfaceTheme(); }
+          if (typeof msg.title === 'string' && msg.title !== state.title) { state.title = msg.title; titleInput.value = msg.title; }
+          scheduleSave();
+          requestRender();
+        } else if (msg.type === 'geo_sync') {
+          if (live.syncGeo && Array.isArray(msg.geoTools)) {
+            state.geoTools = msg.geoTools;
+            if (activeGeoId && !state.geoTools.some(g => g.id === activeGeoId)) {
+              activeGeoId = state.geoTools.length ? state.geoTools[state.geoTools.length - 1].id : null;
+            }
+            updateGeoBadge();
+            scheduleSave();
+            requestRender();
+          }
+        }
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+
+    function broadcastBoardDiff() {
+      if (live.status !== 'connected' || !live.conn || !live.conn.open) {
+        snapshotSyncBaseline();
+        return;
+      }
+      const curMap = new Map();
+      const curOrder = [];
+      const upserts = [];
+      const deletes = [];
+
+      for (const it of state.items) {
+        const s = JSON.stringify(it);
+        curMap.set(it.id, s);
+        curOrder.push(it.id);
+        if (live.lastSyncedMap.get(it.id) !== s) {
+          upserts.push(it);
+        }
+      }
+      for (const oldId of live.lastSyncedMap.keys()) {
+        if (!curMap.has(oldId)) deletes.push(oldId);
+      }
+
+      if (upserts.length) sendRaw({ type: 'item_upsert', items: upserts });
+      if (deletes.length) sendRaw({ type: 'item_delete', ids: deletes });
+
+      const orderChanged = curOrder.length === live.lastSyncedOrder.length && curOrder.some((id, i) => id !== live.lastSyncedOrder[i]);
+      if (orderChanged && !upserts.length && !deletes.length) {
+        sendRaw({ type: 'item_reorder', order: curOrder });
+      }
+      live.lastSyncedMap = curMap;
+      live.lastSyncedOrder = curOrder;
+    }
+
+    function broadcastMeta() {
+      if (live.status !== 'connected') return;
+      sendRaw({ type: 'meta_update', grid: state.grid, surface: state.surface, title: state.title });
+    }
+
+    function broadcastGeoTools() {
+      if (live.status !== 'connected' || !live.syncGeo) return;
+      sendRaw({ type: 'geo_sync', geoTools: state.geoTools });
+    }
+
+    function streamLiveGeo() {
+      if (live.status !== 'connected' || !live.syncGeo) return;
+      const now = Date.now();
+      if (now - live.lastGeoSent < 36) return;
+      live.lastGeoSent = now;
+      sendRaw({ type: 'geo_sync', geoTools: state.geoTools });
+    }
+
+    function streamLiveItems(items) {
+      if (live.status !== 'connected') return;
+      const now = Date.now();
+      if (now - live.lastItemsSent < 36) return;
+      live.lastItemsSent = now;
+      sendRaw({ type: 'item_live', items });
+    }
+
+    function streamLiveStroke(stroke, pt) {
+      if (live.status !== 'connected') return;
+      let q = live.strokeQueue.get(stroke.id);
+      if (!q) {
+        q = { pts: [], started: false };
+        live.strokeQueue.set(stroke.id, q);
+      }
+      q.pts.push(pt);
+      const now = Date.now();
+      if (now - live.lastStrokeSent < 30 && q.started) return;
+      live.lastStrokeSent = now;
+      if (!q.started) {
+        q.started = true;
+        sendRaw({ type: 'stroke_start', item: stroke });
+        q.pts = [];
+      } else if (q.pts.length) {
+        sendRaw({ type: 'stroke_append', id: stroke.id, pts: q.pts });
+        q.pts = [];
+      }
+    }
+
+    function streamLiveCursor(wx, wy) {
+      if (live.status !== 'connected') return;
+      const now = Date.now();
+      if (now - live.lastCursorSent < 40) return;
+      live.lastCursorSent = now;
+      sendRaw({ type: 'cursor', x: wx, y: wy, name: live.myName, color: live.myColor });
+    }
+
+    function drawRemoteCursor() {
+      if (!live.showCursor || live.status !== 'connected' || !live.remoteCursor) return;
+      if (Date.now() - live.remoteCursor.ts > 8000) return;
+      const rc = live.remoteCursor;
+      const p = worldToScreen(rc.x, rc.y);
+      ctx.save();
+      ctx.translate(p.sx, p.sy);
+      // Crisp pointer arrow
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 16);
+      ctx.lineTo(4.6, 12.2);
+      ctx.lineTo(10.5, 13.4);
+      ctx.closePath();
+      ctx.fillStyle = rc.color || '#f59e0b';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Name pill
+      ctx.font = '600 11px Inter, sans-serif';
+      const txt = rc.name || 'Friend';
+      const tw = ctx.measureText(txt).width;
+      roundRectPath(12, 13, tw + 14, 21, 10.5);
+      ctx.fillStyle = rc.color || '#f59e0b';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.fillText(txt, 19, 27.5);
+      ctx.restore();
+    }
+
+    function wireLiveConnection(conn) {
+      live.conn = conn;
+      conn.on('open', () => {
+        live.status = 'connected';
+        live.latencyMs = null;
+        snapshotSyncBaseline();
+        updateLiveUI();
+        sendRaw({ type: 'hello', name: live.myName, color: live.myColor });
+        if (live.role === 'host') {
+          sendRaw({
+            type: 'welcome_snapshot',
+            items: state.items,
+            grid: state.grid,
+            surface: state.surface,
+            title: state.title,
+            geoTools: live.syncGeo ? state.geoTools : [],
+          });
+          showToast('Friend joined your live board!');
+        } else {
+          showToast(`Joined live room ${live.roomCode}!`);
+        }
+        clearInterval(live.pingTimer);
+        live.pingTimer = setInterval(() => sendRaw({ type: 'ping', ts: Date.now() }), 3000);
+      });
+
+      conn.on('data', handleIncomingEnvelope);
+
+      conn.on('close', () => {
+        clearInterval(live.pingTimer);
+        live.conn = null;
+        live.remoteCursor = null;
+        live.latencyMs = null;
+        if (live.role === 'host') {
+          live.status = 'waiting';
+          showToast('Friend disconnected — waiting in room');
+        } else {
+          leaveLiveRoom(true);
+          showToast('Host closed the live room');
+        }
+        updateLiveUI();
+        requestRender();
+      });
+
+      conn.on('error', () => {
+        showLiveError('Connection lost. Try rejoining the room.');
+      });
+    }
+
+    function ensurePeerReady() {
+      if (typeof window.Peer === 'undefined') {
+        showLiveError('Live sync library could not load (check internet connection).');
+        return false;
+      }
+      return true;
+    }
+
+    function saveLiveName() {
+      const n = (liveNameInput.value || '').trim();
+      live.myName = n || live.myName;
+      localStorage.setItem('slateboard_live_name', live.myName);
+      if (live.status === 'connected') sendRaw({ type: 'hello', name: live.myName, color: live.myColor });
+    }
+
+    function createLiveRoom() {
+      showLiveError('');
+      if (!ensurePeerReady()) return;
+      leaveLiveRoom(true);
+      saveLiveName();
+      live.myColor = '#2563eb';
+      live.role = 'host';
+      live.roomCode = makeRoomCode();
+      live.status = 'connecting';
+      updateLiveUI();
+
+      const peer = new Peer(LIVE_PREFIX + live.roomCode, PEER_CONFIG);
+      live.peer = peer;
+
+      peer.on('open', () => {
+        live.status = 'waiting';
+        snapshotSyncBaseline();
+        updateLiveUI();
+        const u = new URL(location.href);
+        u.searchParams.set('room', live.roomCode);
+        window.history.replaceState(null, '', u.toString());
+        showToast(`Room ${live.roomCode} ready — share link with a friend!`);
+      });
+
+      peer.on('connection', conn => {
+        if (live.conn && live.conn.open) {
+          conn.on('open', () => conn.close());
+          return;
+        }
+        wireLiveConnection(conn);
+      });
+
+      peer.on('error', err => {
+        if (err && err.type === 'unavailable-id') {
+          createLiveRoom();
+          return;
+        }
+        showLiveError('Could not start live room. Check connection & try again.');
+        leaveLiveRoom(true);
+      });
+    }
+
+    function joinLiveRoom(codeRaw) {
+      showLiveError('');
+      const code = extractRoomCode(codeRaw);
+      if (!code || code.length < 4) {
+        showLiveError('Enter a valid room code or invite link.');
+        return;
+      }
+      if (!ensurePeerReady()) return;
+      leaveLiveRoom(true);
+      saveLiveName();
+      live.myColor = '#10b981';
+      live.role = 'guest';
+      live.roomCode = code;
+      live.status = 'connecting';
+      updateLiveUI();
+
+      const peer = new Peer(undefined, PEER_CONFIG);
+      live.peer = peer;
+
+      peer.on('open', () => {
+        const conn = peer.connect(LIVE_PREFIX + code, { reliable: true });
+        wireLiveConnection(conn);
+      });
+
+      peer.on('error', err => {
+        if (err && err.type === 'peer-unavailable') {
+          showLiveError(`Room ${code} was not found or host is offline.`);
+        } else {
+          showLiveError('Could not connect to room. Check code & try again.');
+        }
+        leaveLiveRoom(true);
+      });
+    }
+
+    function leaveLiveRoom(silent = false) {
+      clearInterval(live.pingTimer);
+      live.pingTimer = null;
+      if (live.conn) { try { live.conn.close(); } catch (e) {} live.conn = null; }
+      if (live.peer) { try { live.peer.destroy(); } catch (e) {} live.peer = null; }
+      live.role = null;
+      live.roomCode = '';
+      live.status = 'offline';
+      live.remoteCursor = null;
+      live.latencyMs = null;
+      live.pendingChunks.clear();
+      live.strokeQueue.clear();
+      const u = new URL(location.href);
+      if (u.searchParams.has('room')) {
+        u.searchParams.delete('room');
+        window.history.replaceState(null, '', u.toString());
+      }
+      updateLiveUI();
+      requestRender();
+      if (!silent) showToast('Left live room');
+    }
+
+    // Wire Live Room UI
+    document.getElementById('btn-live-menu').addEventListener('click', e => {
+      e.stopPropagation();
+      document.getElementById('live-popover').classList.toggle('hidden');
+      document.getElementById('bg-popover').classList.add('hidden');
+      document.getElementById('geo-popover').classList.add('hidden');
+      document.getElementById('export-popover').classList.add('hidden');
+    });
+    liveNameInput.addEventListener('change', saveLiveName);
+    document.getElementById('btn-live-create').addEventListener('click', createLiveRoom);
+    document.getElementById('btn-live-join').addEventListener('click', () => joinLiveRoom(liveJoinInput.value));
+    liveJoinInput.addEventListener('keydown', e => { if (e.key === 'Enter') joinLiveRoom(liveJoinInput.value); });
+    document.getElementById('btn-live-leave').addEventListener('click', () => leaveLiveRoom(false));
+    document.getElementById('btn-live-copy-link').addEventListener('click', () => {
+      const link = getInviteUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => showToast('Invite link copied!')).catch(() => prompt('Copy invite link:', link));
+      } else {
+        prompt('Copy invite link:', link);
+      }
+    });
+    document.getElementById('chk-live-geo').addEventListener('change', e => {
+      live.syncGeo = e.target.checked;
+      if (live.syncGeo) broadcastGeoTools();
+    });
+    document.getElementById('chk-live-cursor').addEventListener('change', e => {
+      live.showCursor = e.target.checked;
+      requestRender();
     });
 
     // Init
     resizeCanvas();
     loadState();
+    snapshotSyncBaseline();
     tick();
+
+    // Auto-join room if opened via ?room=XXXX invite link
+    const urlRoom = new URLSearchParams(location.search).get('room');
+    if (urlRoom) {
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          document.getElementById('live-popover').classList.remove('hidden');
+          joinLiveRoom(urlRoom);
+        }, 200);
+      });
+    }
   })();
   </script>
 </body>
