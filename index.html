@@ -525,6 +525,7 @@
       #solid3d-popover { width: min(360px, calc(100vw - 16px)) !important; bottom: 56px !important; }
       #solid3d-inspector { top: auto !important; bottom: 56px !important; right: 8px !important; left: 8px !important; width: auto !important; max-height: 55vh !important; }
       .hide-xs { display: none !important; }
+      #coord-pill { left: 10px !important; bottom: 92px !important; font-size: 11px !important; }
     }
 
     /* 3D Shapes UI */
@@ -700,6 +701,14 @@
             <button data-surface="warm" title="Warm Paper" aria-label="Warm Paper surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#faf6ee;"></button>
             <button data-surface="mint" title="Soft Ice" aria-label="Soft Ice surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#f2f6fc;"></button>
             <button data-surface="dark" title="Slate Dark" aria-label="Slate Dark surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#171b24;"></button>
+            <button data-surface="pink" title="Blush Pink" aria-label="Blush Pink surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#fff1f5;"></button>
+            <button data-surface="lavender" title="Lavender" aria-label="Lavender surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#f5f1ff;"></button>
+            <button data-surface="green" title="Fresh Green" aria-label="Fresh Green surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#effaf1;"></button>
+            <button data-surface="yellow" title="Soft Yellow" aria-label="Soft Yellow surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#fffbe0;"></button>
+            <button data-surface="black" title="Pure Black" aria-label="Pure Black surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#000000;"></button>
+            <button data-surface="navy" title="Midnight Blue" aria-label="Midnight Blue surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#0f1b33;"></button>
+            <button data-surface="chalk" title="Chalkboard" aria-label="Chalkboard surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#163a2d;"></button>
+            <button data-surface="plum" title="Deep Plum" aria-label="Deep Plum surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#24152f;"></button>
           </div>
           <div class="divider-h"></div>
           <label class="flex items-center justify-between text-xs pt-2 cursor-pointer select-none">
@@ -1009,6 +1018,25 @@
     </button>
   </nav>
 
+  <!-- Coordinates (Bottom Left) -->
+  <div id="coord-pill" class="glass-pill-sm" style="position:fixed; left:12px; bottom:14px; z-index:30; border-radius:12px; padding:6px 10px; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums;">
+    <div id="coord-me">You: X 0, Y 0</div>
+    <div style="display:flex; gap:6px; margin-top:4px;">
+      <input id="tp-x" type="number" placeholder="X" aria-label="Teleport X" style="width:54px; border:1px solid var(--ui-border); border-radius:8px; padding:3px 6px; background:transparent; color:var(--ui-text);" />
+      <input id="tp-y" type="number" placeholder="Y" aria-label="Teleport Y" style="width:54px; border:1px solid var(--ui-border); border-radius:8px; padding:3px 6px; background:transparent; color:var(--ui-text);" />
+      <button id="btn-tp" style="border:0; border-radius:8px; padding:3px 8px; background:#2563eb; color:#fff; font-weight:600; cursor:pointer;">Teleport</button>
+    </div>
+    <div id="voice-row" class="hidden" style="margin-top:4px;">
+      <button id="btn-voice" style="border:0; border-radius:8px; padding:3px 8px; color:#fff; font-weight:600; cursor:pointer; background:#059669;">Join voice</button>
+      <button id="btn-mute" class="hidden" style="border:0; border-radius:8px; padding:3px 8px; color:#fff; font-weight:600; cursor:pointer; background:#64748b;">Mute</button>
+    </div>
+    <audio id="voice-audio" autoplay playsinline></audio>
+    <div id="coord-friend-row" class="hidden" style="margin-top:4px;">
+      <span id="coord-friend"></span>
+      <button id="btn-goto-friend" style="margin-left:6px; border:0; border-radius:8px; padding:3px 8px; background:#2563eb; color:#fff; font-weight:600; cursor:pointer;">Teleport to friend</button>
+    </div>
+  </div>
+
   <!-- Zoom Control Pill (Bottom Right) -->
   <div id="zoom-pill" class="fixed bottom-3.5 right-3 z-30 glass-pill-sm rounded-xl px-1.5 py-1 flex items-center gap-0.5" role="group" aria-label="Zoom controls">
     <button id="btn-zoom-out" class="tool-btn !w-7 !h-7" title="Zoom out" aria-label="Zoom out">
@@ -1050,6 +1078,14 @@
       warm:  { bg: '#faf6ee', dot: 'rgba(92,72,44,0.22)', minor: 'rgba(120,90,50,0.08)', major: 'rgba(120,90,50,0.17)', uiDark: false },
       mint:  { bg: '#f1f6fc', dot: 'rgba(30,64,115,0.20)', minor: 'rgba(37,99,235,0.075)', major: 'rgba(37,99,235,0.16)', uiDark: false },
       dark:  { bg: '#151922', dot: 'rgba(226,232,240,0.18)', minor: 'rgba(148,163,184,0.09)', major: 'rgba(96,165,250,0.20)', uiDark: true },
+      pink: { bg: '#fff1f5', dot: 'rgba(51,65,85,0.22)', minor: 'rgba(51,65,85,0.09)', major: 'rgba(51,65,85,0.20)', uiDark: false },
+      lavender: { bg: '#f5f1ff', dot: 'rgba(51,65,85,0.22)', minor: 'rgba(51,65,85,0.09)', major: 'rgba(51,65,85,0.20)', uiDark: false },
+      green: { bg: '#effaf1', dot: 'rgba(51,65,85,0.22)', minor: 'rgba(51,65,85,0.09)', major: 'rgba(51,65,85,0.20)', uiDark: false },
+      yellow: { bg: '#fffbe0', dot: 'rgba(51,65,85,0.22)', minor: 'rgba(51,65,85,0.09)', major: 'rgba(51,65,85,0.20)', uiDark: false },
+      black: { bg: '#000000', dot: 'rgba(226,232,240,0.22)', minor: 'rgba(226,232,240,0.09)', major: 'rgba(226,232,240,0.20)', uiDark: true },
+      navy: { bg: '#0f1b33', dot: 'rgba(226,232,240,0.22)', minor: 'rgba(226,232,240,0.09)', major: 'rgba(226,232,240,0.20)', uiDark: true },
+      chalk: { bg: '#163a2d', dot: 'rgba(226,232,240,0.22)', minor: 'rgba(226,232,240,0.09)', major: 'rgba(226,232,240,0.20)', uiDark: true },
+      plum: { bg: '#24152f', dot: 'rgba(226,232,240,0.22)', minor: 'rgba(226,232,240,0.09)', major: 'rgba(226,232,240,0.20)', uiDark: true },
     };
 
     const canvas = document.getElementById('board-canvas');
@@ -5331,9 +5367,9 @@
     document.querySelectorAll('.surface-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         state.surface = btn.dataset.surface;
-        if (state.surface === 'dark' && toolOpts.penColor === '#1e293b') {
+        if (SURFACES[state.surface].uiDark && toolOpts.penColor === '#1e293b') {
           toolOpts.penColor = '#f1f5f9'; toolOpts.textColor = '#f1f5f9'; toolOpts.arrowColor = '#cbd5e1';
-        } else if (state.surface !== 'dark' && toolOpts.penColor === '#f1f5f9') {
+        } else if (!SURFACES[state.surface].uiDark && toolOpts.penColor === '#f1f5f9') {
           toolOpts.penColor = '#1e293b'; toolOpts.textColor = '#1e293b'; toolOpts.arrowColor = '#1e293b';
         }
         applySurfaceTheme();
@@ -5662,6 +5698,18 @@
       if (msg.type === 'pong') {
         live.latencyMs = Math.max(1, Date.now() - msg.ts);
         updateLiveUI();
+        return;
+      }
+
+      if (msg.type === 'voice_off') {
+        dropVoiceCall();
+        voice.pending = null;
+        showToast('Friend left voice chat');
+        return;
+      }
+
+      if (msg.type === 'pos') {
+        live.remotePos = { x: msg.x, y: msg.y, ts: Date.now() };
         return;
       }
 
@@ -6142,6 +6190,124 @@
       live.showCursor = e.target.checked;
       requestRender();
     });
+
+    // Coordinates: 1 step = 1 cm on the board (40 units), Y goes up
+    const toCoord = (x, y) => `X ${Math.round(x / 40)}, Y ${Math.round(-y / 40) || 0}`;
+    function updateCoords() {
+      const c = state.camera;
+      document.getElementById('coord-me').textContent = `You: ${toCoord(c.x, c.y)}`;
+      const f = live.remotePos;
+      const show = live.status === 'connected' && f && Date.now() - f.ts < 10000;
+      document.getElementById('coord-friend-row').classList.toggle('hidden', !show);
+      if (!show) return;
+      const dx = f.x - c.x, dy = f.y - c.y;
+      const arrows = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+      const away = Math.round(Math.hypot(dx, dy) / 40);
+      const dir = away ? `${arrows[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8]} ${away} away` : 'here';
+      document.getElementById('coord-friend').textContent = `${live.peerName}: ${toCoord(f.x, f.y)} (${dir})`;
+    }
+    document.getElementById('btn-goto-friend').addEventListener('click', () => {
+      const f = live.remotePos;
+      if (!f) return;
+      state.camera.x = f.x;
+      state.camera.y = f.y;
+      requestRender(); scheduleSave(); updateCoords();
+    });
+    document.getElementById('btn-tp').addEventListener('click', () => {
+      const x = document.getElementById('tp-x').value, y = document.getElementById('tp-y').value;
+      if (x === '' || y === '') { showToast('Type both X and Y'); return; }
+      state.camera.x = Number(x) * 40;
+      state.camera.y = -Number(y) * 40;
+      requestRender(); scheduleSave(); updateCoords();
+    });
+    setInterval(() => {
+      updateCoords();
+      if (live.status === 'connected') sendRaw({ type: 'pos', x: state.camera.x, y: state.camera.y });
+    }, 250);
+
+    // Voice chat (audio only, direct between the two players)
+    const voice = { stream: null, call: null, pending: null, joining: false };
+    const voiceAudio = document.getElementById('voice-audio');
+    function updateVoiceUI() {
+      document.getElementById('btn-voice').textContent = voice.stream ? 'Leave voice' : 'Join voice';
+      document.getElementById('btn-voice').style.background = voice.stream ? '#dc2626' : '#059669';
+      const mute = document.getElementById('btn-mute');
+      mute.classList.toggle('hidden', !voice.stream);
+      const track = voice.stream && voice.stream.getAudioTracks()[0];
+      mute.textContent = track && !track.enabled ? 'Unmute' : 'Mute';
+    }
+    function dropVoiceCall() {
+      const call = voice.call;
+      voice.call = null;
+      if (call) call.close();
+      voiceAudio.srcObject = null;
+    }
+    function useVoiceCall(call) {
+      dropVoiceCall();
+      voice.call = call;
+      call.on('stream', remote => {
+        if (voice.call !== call) return;
+        voiceAudio.srcObject = remote;
+        voiceAudio.play().catch(() => showToast('Tap the screen to hear your friend'));
+      });
+    }
+    function stopVoice() {
+      dropVoiceCall();
+      voice.pending = null;
+      if (voice.stream) voice.stream.getTracks().forEach(t => t.stop());
+      voice.stream = null;
+      updateVoiceUI();
+    }
+    function listenForVoice() {
+      const peer = live.peer;
+      if (!peer || peer.voiceReady) return;
+      peer.voiceReady = true;
+      peer.on('call', call => {
+        if (!live.conn || call.peer !== live.conn.peer) { call.close(); return; }
+        if (!voice.stream) {
+          voice.pending = call;
+          showToast('Friend is in voice chat. Tap Join voice');
+          return;
+        }
+        // both pressed Join at once: keep only the host's call
+        if (voice.call && live.role === 'host') return;
+        call.answer(voice.stream);
+        useVoiceCall(call);
+      });
+    }
+    document.getElementById('btn-voice').addEventListener('click', async () => {
+      if (voice.stream) { stopVoice(); sendRaw({ type: 'voice_off' }); return; }
+      if (voice.joining) return;
+      voice.joining = true;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        if (live.status !== 'connected') { stream.getTracks().forEach(t => t.stop()); return; }
+        voice.stream = stream;
+        if (voice.pending) {
+          voice.pending.answer(stream);
+          useVoiceCall(voice.pending);
+          voice.pending = null;
+        } else {
+          useVoiceCall(live.peer.call(live.conn.peer, stream));
+        }
+        updateVoiceUI();
+      } catch (e) {
+        showToast('Mic blocked or not available');
+      } finally {
+        voice.joining = false;
+      }
+    });
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      const track = voice.stream && voice.stream.getAudioTracks()[0];
+      if (track) track.enabled = !track.enabled;
+      updateVoiceUI();
+    });
+    setInterval(() => {
+      const on = live.status === 'connected';
+      document.getElementById('voice-row').classList.toggle('hidden', !on);
+      if (on) listenForVoice();
+      else if (voice.stream || voice.call || voice.pending) stopVoice();
+    }, 250);
 
     // Init
     resizeCanvas();
