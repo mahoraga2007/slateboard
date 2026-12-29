@@ -86,6 +86,10 @@
 
     .tool-btn:hover { background: var(--ui-hover); }
     .tool-btn:active { transform: scale(0.95); }
+    .tool-btn:focus-visible, .seg-btn:focus-visible, .swatch:focus-visible, .live-primary-btn:focus-visible, .live-secondary-btn:focus-visible, .s3d-card:focus-visible, .s3d-preset:focus-visible, .s3d-chip:focus-visible, .s3d-mini-btn:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
     .tool-btn.active {
       background: var(--ui-active-bg);
       color: var(--ui-active-fg);
@@ -473,12 +477,146 @@
       user-select: all;
     }
 
+    /* Missing zero-dependency utilities used by 3D Shapes UI & Inspector */
+    .flex-wrap { flex-wrap: wrap; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .space-y-1\.5 > * + * { margin-top: 6px; }
+    .top-\[118px\] { top: 118px; }
+    .bottom-\[68px\] { bottom: 68px; }
+    .w-\[278px\] { width: 278px; }
+    .w-\[380px\] { width: 380px; }
+    .max-h-\[calc\(100vh-190px\)\] { max-height: calc(100vh - 190px); }
+    .overflow-y-auto { overflow-y: auto; }
+    .\!w-6 { width: 24px !important; }
+    .\!h-6 { height: 24px !important; }
+    .\!px-1\.5 { padding-left: 6px !important; padding-right: 6px !important; }
+    .\!py-0\.5 { padding-top: 2px !important; padding-bottom: 2px !important; }
+    .pt-1\.5 { padding-top: 6px; }
+    .mb-1\.5 { margin-bottom: 6px; }
+    .mt-0\.5 { margin-top: 2px; }
+    .text-\[9\.5px\] { font-size: 9.5px; }
+    .text-\[10\.5px\] { font-size: 10.5px; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wide { letter-spacing: 0.04em; }
+
+    html.ui-dark #live-error-msg {
+      color: #fca5a5 !important;
+      background: rgba(239, 68, 68, 0.16) !important;
+      border-color: rgba(248, 113, 113, 0.35) !important;
+    }
+
     @media (max-width: 640px) {
-      .tool-btn { width: 35px; height: 35px; }
+      header { top: 10px !important; left: 8px !important; right: 8px !important; gap: 6px !important; }
+      header > .glass-panel { padding: 4px 5px !important; gap: 2px !important; }
+      header .w-8.h-8.rounded-xl { width: 28px !important; height: 28px !important; border-radius: 9px !important; }
+      header .tool-btn { width: 28px !important; height: 28px !important; }
+      header .seg-btn { padding: 5px 6px !important; min-width: 28px; justify-content: center; }
+      header .divider-v { height: 18px; margin: 0 1px; }
+      #board-title-input { max-width: 104px; width: auto; font-size: 12px; padding: 3px 4px; }
+      #main-dock { padding: 4px 5px !important; gap: 1px !important; bottom: 10px !important; }
+      #main-dock .tool-btn { width: 28px; height: 33px; border-radius: 8px; }
+      #main-dock .tool-btn svg { width: 15px; height: 15px; }
+      #main-dock .divider-v { height: 18px; margin: 0 1px; }
       .tool-btn .kbd { display: none; }
-      #board-title-input { max-width: 110px; }
+      #zoom-pill { bottom: 56px !important; right: 10px !important; padding: 2px 4px !important; }
+      #zoom-pill .tool-btn { width: 26px !important; height: 26px !important; }
+      #btn-zoom-reset { min-width: 38px !important; font-size: 11px !important; padding: 2px 4px !important; }
+      #live-popover { position: fixed !important; top: 58px !important; right: 10px !important; left: auto !important; width: min(290px, calc(100vw - 20px)) !important; }
+      #solid3d-popover { width: min(360px, calc(100vw - 16px)) !important; bottom: 56px !important; }
+      #solid3d-inspector { top: auto !important; bottom: 56px !important; right: 8px !important; left: 8px !important; width: auto !important; max-height: 55vh !important; }
       .hide-xs { display: none !important; }
     }
+
+    /* 3D Shapes UI */
+    .s3d-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .s3d-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--ui-border);
+      background: transparent;
+      color: var(--ui-text);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+    }
+    .s3d-card:hover {
+      background: var(--ui-accent-soft);
+      border-color: rgba(37, 99, 235, 0.35);
+      transform: translateY(-1px);
+    }
+    .s3d-card:active { transform: scale(0.97); }
+    .s3d-preset {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-hover);
+      color: var(--ui-text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 120ms ease;
+      white-space: nowrap;
+    }
+    .s3d-preset:hover {
+      background: var(--ui-accent-soft);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: #2563eb;
+    }
+    html.ui-dark .s3d-preset:hover { color: #60a5fa; }
+    .s3d-chip {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      background: transparent;
+      color: var(--ui-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 110ms ease;
+    }
+    .s3d-chip.active {
+      background: var(--ui-accent-soft);
+      border-color: rgba(37, 99, 235, 0.45);
+      color: #2563eb;
+    }
+    html.ui-dark .s3d-chip.active { color: #60a5fa; }
+    .s3d-num-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 6px;
+    }
+    .s3d-part-row {
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-hover);
+    }
+    .s3d-mini-btn {
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface-solid);
+      color: var(--ui-text);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .s3d-mini-btn:hover { background: var(--ui-accent-soft); color: #2563eb; }
+    .s3d-mini-btn.hollow { background: rgba(239,68,68,0.12); color: #dc2626; border-color: rgba(239,68,68,0.3); }
+    .s3d-mini-btn.join { background: rgba(16,185,129,0.12); color: #059669; border-color: rgba(16,185,129,0.3); }
   </style>
 </head>
 <body>
@@ -510,11 +648,11 @@
         class="bg-transparent border-0 outline-none text-[13px] font-semibold px-1.5 py-1 rounded-lg hover:bg-black/5 focus:bg-black/5 w-[148px] min-w-0 truncate"
         style="color: var(--ui-text);" />
       <div class="divider-v hide-xs"></div>
-      <button id="btn-undo" class="tool-btn !w-8 !h-8" title="Undo (Ctrl+Z)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      <button id="btn-undo" class="tool-btn !w-8 !h-8" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
       </button>
-      <button id="btn-redo" class="tool-btn !w-8 !h-8" title="Redo (Ctrl+Shift+Z)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+      <button id="btn-redo" class="tool-btn !w-8 !h-8" title="Redo (Ctrl+Shift+Z)" aria-label="Redo (Ctrl+Shift+Z)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
       </button>
     </div>
 
@@ -522,7 +660,7 @@
     <div class="glass-panel rounded-2xl px-2 py-1.5 flex items-center gap-1 pointer-events-auto">
       <!-- Quick Grid Switcher -->
       <div class="relative">
-        <button id="btn-bg-menu" class="seg-btn !px-2.5 !py-1.5" title="Background pattern (Dots / Graph)">
+        <button id="btn-bg-menu" class="seg-btn !px-2.5 !py-1.5" title="Background pattern (Dots / Graph)" aria-label="Background pattern and surface">
           <svg id="bg-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="5" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/>
             <circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/>
@@ -558,10 +696,10 @@
           </div>
           <div class="text-xs font-semibold mb-2" style="color: var(--ui-muted);">Board surface</div>
           <div class="grid grid-cols-4 gap-1.5 mb-2.5">
-            <button data-surface="light" title="Crisp White" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#ffffff;"></button>
-            <button data-surface="warm" title="Warm Paper" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#faf6ee;"></button>
-            <button data-surface="mint" title="Soft Ice" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#f2f6fc;"></button>
-            <button data-surface="dark" title="Slate Dark" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#171b24;"></button>
+            <button data-surface="light" title="Crisp White" aria-label="Crisp White surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#ffffff;"></button>
+            <button data-surface="warm" title="Warm Paper" aria-label="Warm Paper surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#faf6ee;"></button>
+            <button data-surface="mint" title="Soft Ice" aria-label="Soft Ice surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#f2f6fc;"></button>
+            <button data-surface="dark" title="Slate Dark" aria-label="Slate Dark surface" class="surface-opt h-7 rounded-lg border-2 cursor-pointer" style="background:#171b24;"></button>
           </div>
           <div class="divider-h"></div>
           <label class="flex items-center justify-between text-xs pt-2 cursor-pointer select-none">
@@ -575,7 +713,7 @@
 
       <!-- Geometry Box Toggle -->
       <div class="relative">
-        <button id="btn-geo-box" class="seg-btn !px-2.5 !py-1.5" title="Geometry Box (G)">
+        <button id="btn-geo-box" class="seg-btn !px-2.5 !py-1.5" title="Geometry Box (G)" aria-label="Geometry Box (G)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
             <path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/>
@@ -646,7 +784,7 @@
 
       <!-- 2-Person Live Room Toggle -->
       <div class="relative">
-        <button id="btn-live-menu" class="seg-btn !px-2.5 !py-1.5" title="Live 2-person whiteboard">
+        <button id="btn-live-menu" class="seg-btn !px-2.5 !py-1.5" title="Live 2-person whiteboard" aria-label="Live 2-person whiteboard">
           <span id="live-status-dot" class="live-dot"></span>
           <span id="live-btn-label" class="hide-xs">Live</span>
         </button>
@@ -662,17 +800,17 @@
 
           <!-- Setup view (when not in a room) -->
           <div id="live-setup-view" class="space-y-0.5">
-            <label class="block text-[11px] font-semibold mb-1" style="color: var(--ui-muted);">Your name</label>
-            <input id="live-name-input" type="text" maxlength="20" placeholder="Your name" class="live-input mb-2.5" />
+            <label for="live-name-input" class="block text-[11px] font-semibold mb-1" style="color: var(--ui-muted);">Your name</label>
+            <input id="live-name-input" type="text" maxlength="20" placeholder="Your name" aria-label="Your display name" class="live-input mb-2.5" />
 
             <button id="btn-live-create" class="live-primary-btn mb-2.5">Create Live Room</button>
 
-            <div class="text-[11px] font-semibold mb-1" style="color: var(--ui-muted);">Or join with code / link</div>
+            <label for="live-join-input" class="block text-[11px] font-semibold mb-1" style="color: var(--ui-muted);">Or join with code / link</label>
             <div class="flex gap-1.5">
-              <input id="live-join-input" type="text" placeholder="e.g. SB4829" class="live-input" />
+              <input id="live-join-input" type="text" placeholder="e.g. SB4829" aria-label="Room code or invite link" class="live-input" />
               <button id="btn-live-join" class="live-secondary-btn">Join</button>
             </div>
-            <div id="live-error-msg" class="hidden text-[11px] mt-2" style="color:#dc2626;"></div>
+            <div id="live-error-msg" role="alert" aria-live="polite" class="hidden text-[11px] leading-snug mt-2 px-2.5 py-2 rounded-lg" style="color:#b91c1c; background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.2);"></div>
           </div>
 
           <!-- Connected / Hosting view -->
@@ -710,7 +848,7 @@
 
       <!-- More / Export Menu -->
       <div class="relative">
-        <button id="btn-export-menu" class="tool-btn !w-8 !h-8" title="Export &amp; Board options">
+        <button id="btn-export-menu" class="tool-btn !w-8 !h-8" title="Export &amp; Board options" aria-label="Export and board options">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
         <div id="export-popover" class="popover hidden absolute right-0 top-[46px] p-1.5 w-[198px] z-50">
@@ -742,68 +880,143 @@
   <!-- Geometry Tool Quick Actions Pill (Bottom Left above dock when a geo tool is active) -->
   <div id="geo-hud" class="fixed bottom-[78px] left-1/2 -translate-x-1/2 z-30 glass-panel rounded-2xl px-2.5 py-1.5 flex items-center gap-2 max-w-[calc(100vw-24px)] overflow-x-auto no-scrollbar hidden"></div>
 
+  <!-- 3D Shapes Creator Popover -->
+  <div id="solid3d-popover" class="popover hidden fixed bottom-[68px] left-1/2 -translate-x-1/2 z-50 p-3 w-[380px] max-w-[calc(100vw-16px)]" role="dialog" aria-label="3D Shapes">
+    <div class="flex items-center justify-between mb-2">
+      <div class="text-xs font-semibold flex items-center gap-1.5">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="m3 7 9 5 9-5"/><path d="M12 22V12"/></svg>
+        3D Shapes &amp; Mensuration
+      </div>
+      <button id="btn-s3d-close" class="tool-btn !w-6 !h-6" aria-label="Close 3D Shapes panel" title="Close">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form id="s3d-search-form" class="flex gap-1.5 mb-2">
+      <input id="s3d-search-input" type="text" class="live-input flex-1" placeholder='Type e.g. "cone r=5 h=12 csa", "cube 6", "ice cream"' aria-label="Enter 3D shape name, dimensions, and metrics" autocomplete="off" />
+      <button type="submit" class="live-primary-btn" style="width:auto; padding: 7px 12px; white-space:nowrap;">Add</button>
+    </form>
+    <div id="s3d-parse-hint" class="text-[11px] mb-2.5 leading-snug" style="color: var(--ui-muted);">
+      Shows <strong>TSA, CSA &amp; Vol.</strong> — or add <code>tsa</code>, <code>csa</code>, <code>vol</code>, <code>pi</code> to show only what you ask.
+    </div>
+
+    <div class="text-[10.5px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--ui-muted);">Single 3D Solids</div>
+    <div class="s3d-grid mb-2.5">
+      <button type="button" class="s3d-card" data-s3d="cube" aria-label="Add Cube">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+        <span>Cube</span>
+      </button>
+      <button type="button" class="s3d-card" data-s3d="cuboid" aria-label="Add Cuboid">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 4 2.5 8.2v8.2L14 20.5l7.5-4.2V8.2L10 4Z"/><path d="M2.5 8.2 14 12.3l7.5-4.1M14 12.3v8.2"/></svg>
+        <span>Cuboid</span>
+      </button>
+      <button type="button" class="s3d-card" data-s3d="cylinder" aria-label="Add Cylinder">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/></svg>
+        <span>Cylinder</span>
+      </button>
+      <button type="button" class="s3d-card" data-s3d="cone" aria-label="Add Cone">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 18c0 1.66 3.13 3 7 3s7-1.34 7-3L12 3Z"/><path d="M5 18c0-1.66 3.13-3 7-3s7 1.34 7 3" stroke-dasharray="2.5 2.5"/></svg>
+        <span>Cone</span>
+      </button>
+      <button type="button" class="s3d-card" data-s3d="sphere" aria-label="Add Sphere">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3"/><path d="M12 3.5c-2.5 2.4-3.8 5.2-3.8 8.5s1.3 6.1 3.8 8.5" opacity="0.45"/></svg>
+        <span>Sphere</span>
+      </button>
+      <button type="button" class="s3d-card" data-s3d="hemisphere" aria-label="Add Hemisphere">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10a8 8 0 0 0 16 0"/></svg>
+        <span>Hemisphere</span>
+      </button>
+      <button type="button" class="s3d-card" data-s3d="pyramid" aria-label="Add Square Pyramid">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 17l8 4 8-4-8-14Z"/><path d="M12 3v18"/></svg>
+        <span>Pyramid</span>
+      </button>
+      <button type="button" class="s3d-card" data-s3d="prism" aria-label="Add Triangular Prism">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 17 5-10 5 10H4Z"/><path d="M9 7h7l5 10h-7"/><path d="m16 7 5 10"/></svg>
+        <span>Prism</span>
+      </button>
+    </div>
+
+    <div class="text-[10.5px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--ui-muted);">Merged Composite Presets</div>
+    <div class="grid grid-cols-2 gap-1.5 mb-2">
+      <button type="button" class="s3d-preset" data-s3d-preset="icecream">Ice Cream (Cone + Hemi)</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="rocket">Silo / Rocket (Cone + Cyl)</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="capsule">Capsule (Hemi + Cyl + Hemi)</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="house">House (Pyramid + Cube)</button>
+    </div>
+    <div class="text-[10.5px] leading-snug pt-1.5 border-t" style="border-color: var(--ui-border); color: var(--ui-muted);">
+      Tip: Select <strong>2+ 3D shapes</strong> (Shift+Click) &rarr; click <strong>Merge 3D</strong> to combine them, or click <strong>+ Merge</strong> on any shape.
+    </div>
+  </div>
+
+  <!-- 3D Shape Inspector Panel -->
+  <div id="solid3d-inspector" class="popover hidden fixed top-[118px] right-3 z-40 p-3 w-[278px] max-h-[calc(100vh-190px)] overflow-y-auto no-scrollbar" role="dialog" aria-label="3D Shape Inspector"></div>
+
   <!-- Main Floating Tool Dock (Bottom Center) -->
-  <nav class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-2xl px-2 py-1.5 flex items-center gap-0.5 max-w-[calc(100vw-16px)] overflow-x-auto no-scrollbar" aria-label="Whiteboard tools">
-    <button class="tool-btn active" data-tool="select" title="Select / Move (V)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
-      <span class="kbd">V</span>
+  <nav id="main-dock" class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-2xl px-2 py-1.5 flex items-center gap-0.5 max-w-[calc(100vw-16px)] overflow-x-auto no-scrollbar" aria-label="Whiteboard tools">
+    <button class="tool-btn active" data-tool="select" title="Select / Move (V)" aria-label="Select / Move (V)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+      <span class="kbd" aria-hidden="true">V</span>
     </button>
-    <button class="tool-btn" data-tool="hand" title="Pan Canvas (H / Space)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
-      <span class="kbd">H</span>
-    </button>
-
-    <div class="divider-v"></div>
-
-    <button class="tool-btn" data-tool="pen" title="Pen (P)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-      <span class="kbd">P</span>
-    </button>
-    <button class="tool-btn" data-tool="highlighter" title="Highlighter (M)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
-      <span class="kbd">M</span>
-    </button>
-    <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-      <span class="kbd">E</span>
+    <button class="tool-btn" data-tool="hand" title="Pan Canvas (H / Space)" aria-label="Pan Canvas (H / Space)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      <span class="kbd" aria-hidden="true">H</span>
     </button>
 
-    <div class="divider-v"></div>
+    <div class="divider-v" aria-hidden="true"></div>
 
-    <button class="tool-btn" data-tool="sticky" title="Sticky Note (N)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></svg>
-      <span class="kbd">N</span>
+    <button class="tool-btn" data-tool="pen" title="Pen (P)" aria-label="Pen (P)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+      <span class="kbd" aria-hidden="true">P</span>
     </button>
-    <button class="tool-btn" data-tool="shape" title="Shapes (S)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><circle cx="17.5" cy="7.5" r="4"/><path d="M12 14l4.5 7h-9z"/></svg>
-      <span class="kbd">S</span>
+    <button class="tool-btn" data-tool="highlighter" title="Highlighter (M)" aria-label="Highlighter (M)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+      <span class="kbd" aria-hidden="true">M</span>
     </button>
-    <button class="tool-btn" data-tool="arrow" title="Arrow / Connector (A)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg>
-      <span class="kbd">A</span>
+    <button class="tool-btn" data-tool="eraser" title="Eraser (E)" aria-label="Eraser (E)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+      <span class="kbd" aria-hidden="true">E</span>
     </button>
-    <button class="tool-btn" data-tool="text" title="Text Box (T)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-      <span class="kbd">T</span>
+
+    <div class="divider-v" aria-hidden="true"></div>
+
+    <button class="tool-btn" data-tool="sticky" title="Sticky Note (N)" aria-label="Sticky Note (N)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/></svg>
+      <span class="kbd" aria-hidden="true">N</span>
     </button>
-    <button class="tool-btn" data-tool="checklist" title="Checklist Card (C)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg>
-      <span class="kbd">C</span>
+    <button class="tool-btn" data-tool="shape" title="Shapes (S)" aria-label="Shapes (S)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><circle cx="17.5" cy="7.5" r="4"/><path d="M12 14l4.5 7h-9z"/></svg>
+      <span class="kbd" aria-hidden="true">S</span>
     </button>
-    <button class="tool-btn" id="btn-add-image" title="Insert Image / Paste Ctrl+V (I)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-      <span class="kbd">I</span>
+    <button class="tool-btn" id="btn-solid3d" title="3D Shapes &amp; Mensuration (D)" aria-label="3D Shapes and Mensuration (D)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="m3 7 9 5 9-5"/><path d="M12 22V12"/></svg>
+      <span class="kbd" aria-hidden="true">D</span>
+    </button>
+    <button class="tool-btn" data-tool="arrow" title="Arrow / Connector (A)" aria-label="Arrow / Connector (A)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg>
+      <span class="kbd" aria-hidden="true">A</span>
+    </button>
+    <button class="tool-btn" data-tool="text" title="Text Box (T)" aria-label="Text Box (T)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+      <span class="kbd" aria-hidden="true">T</span>
+    </button>
+    <button class="tool-btn" data-tool="checklist" title="Checklist Card (C)" aria-label="Checklist Card (C)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg>
+      <span class="kbd" aria-hidden="true">C</span>
+    </button>
+    <button class="tool-btn" id="btn-add-image" title="Insert Image / Paste Ctrl+V (I)" aria-label="Insert Image (I)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span class="kbd" aria-hidden="true">I</span>
     </button>
   </nav>
 
   <!-- Zoom Control Pill (Bottom Right) -->
-  <div class="fixed bottom-3.5 right-3 z-30 glass-pill-sm rounded-xl px-1.5 py-1 flex items-center gap-0.5 hide-xs">
-    <button id="btn-zoom-out" class="tool-btn !w-7 !h-7" title="Zoom out">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  <div id="zoom-pill" class="fixed bottom-3.5 right-3 z-30 glass-pill-sm rounded-xl px-1.5 py-1 flex items-center gap-0.5" role="group" aria-label="Zoom controls">
+    <button id="btn-zoom-out" class="tool-btn !w-7 !h-7" title="Zoom out" aria-label="Zoom out">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
-    <button id="btn-zoom-reset" class="text-[11.5px] font-semibold tabular-nums px-1.5 py-1 rounded-md hover:bg-black/5 cursor-pointer bg-transparent border-0" style="color:var(--ui-text); min-width:44px;" title="Reset zoom (Ctrl+0)">100%</button>
-    <button id="btn-zoom-in" class="tool-btn !w-7 !h-7" title="Zoom in">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <button id="btn-zoom-reset" class="text-[11.5px] font-semibold tabular-nums px-1.5 py-1 rounded-md hover:bg-black/5 cursor-pointer bg-transparent border-0" style="color:var(--ui-text); min-width:44px;" title="Reset zoom (Ctrl+0)" aria-label="Reset zoom to 100%">100%</button>
+    <button id="btn-zoom-in" class="tool-btn !w-7 !h-7" title="Zoom in" aria-label="Zoom in">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
   </div>
 
@@ -1008,6 +1221,7 @@
       document.getElementById('btn-redo').disabled = historyIdx >= history.length - 1;
     }
 
+    let storageQuotaWarned = false;
     function scheduleSave() {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
@@ -1021,10 +1235,22 @@
             items: state.items,
             geoTools: state.geoTools,
           }));
+          storageQuotaWarned = false;
         } catch (err) {
-          // Ignore quota errors (e.g. very large images)
+          if (!storageQuotaWarned) {
+            storageQuotaWarned = true;
+            showToast('Storage full — remove large images to save locally');
+          }
         }
       }, 300);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function safeReplaceUrl(urlStr) {
+      try { window.history.replaceState(null, '', urlStr); } catch (e) {}
     }
 
     function preloadImages() {
@@ -1375,6 +1601,1159 @@
       return null;
     }
 
+    // =========================================================
+    // 3D SOLIDS, MENSURATION (TSA / CSA / VOL) & COMPOSITE MERGING
+    // =========================================================
+    const SOLID3D_COLORS = ['#2563eb', '#0891b2', '#7c3aed', '#d97706', '#e11d48', '#059669'];
+    const SOLID3D_DEFS = {
+      cube:       { name: 'Cube',             csaLabel: 'LSA', dims: { a: 6 },               keys: [{ k: 'a', label: 'Edge a', min: 1, max: 999 }], curved: false },
+      cuboid:     { name: 'Cuboid',           csaLabel: 'LSA', dims: { l: 8, b: 5, h: 4 },   keys: [{ k: 'l', label: 'Length l', min: 1, max: 999 }, { k: 'b', label: 'Breadth b', min: 1, max: 999 }, { k: 'h', label: 'Height h', min: 1, max: 999 }], curved: false },
+      cylinder:   { name: 'Cylinder',         csaLabel: 'CSA', dims: { r: 4, h: 8 },         keys: [{ k: 'r', label: 'Radius r', min: 0.5, max: 999 }, { k: 'h', label: 'Height h', min: 0.5, max: 999 }], curved: true },
+      cone:       { name: 'Cone',             csaLabel: 'CSA', dims: { r: 4, h: 7 },         keys: [{ k: 'r', label: 'Radius r', min: 0.5, max: 999 }, { k: 'h', label: 'Height h', min: 0.5, max: 999 }], curved: true },
+      sphere:     { name: 'Sphere',           csaLabel: 'CSA', dims: { r: 5 },               keys: [{ k: 'r', label: 'Radius r', min: 0.5, max: 999 }], curved: true },
+      hemisphere: { name: 'Hemisphere',       csaLabel: 'CSA', dims: { r: 5 },               keys: [{ k: 'r', label: 'Radius r', min: 0.5, max: 999 }], curved: true },
+      pyramid:    { name: 'Square Pyramid',   csaLabel: 'LSA', dims: { a: 6, h: 8 },         keys: [{ k: 'a', label: 'Base a', min: 1, max: 999 }, { k: 'h', label: 'Height h', min: 1, max: 999 }], curved: false },
+      prism:      { name: 'Triangular Prism', csaLabel: 'LSA', dims: { b: 6, ht: 5, L: 8 },  keys: [{ k: 'b', label: 'Base b', min: 1, max: 999 }, { k: 'ht', label: 'Tri h', min: 1, max: 999 }, { k: 'L', label: 'Length L', min: 1, max: 999 }], curved: false },
+    };
+
+    function fmtNum(v) {
+      if (!isFinite(v)) return '0';
+      const rounded = Math.round(v * 100) / 100;
+      return rounded.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function fmtMetric(val, piCoeff, exactPi, unitPow, unit) {
+      const u = unit === 'units' ? (unitPow === 3 ? 'cu.u' : 'sq.u') : `${unit}${unitPow === 3 ? '³' : '²'}`;
+      if (exactPi && piCoeff !== null && piCoeff !== undefined) {
+        return `${fmtNum(piCoeff)}π ${u}`;
+      }
+      return `${fmtNum(val)} ${u}`;
+    }
+
+    function calcPartMetrics(kind, dims) {
+      const PI = Math.PI;
+      const d = dims || {};
+      if (kind === 'cube') {
+        const a = Math.max(0.1, +d.a || 6);
+        return {
+          csaLabel: 'LSA', curved: false, slant: null, slantFormula: null,
+          tsa: 6 * a * a, tsaPi: null, tsaFormula: '6a²',
+          csa: 4 * a * a, csaPi: null, csaFormula: '4a²',
+          vol: a * a * a, volPi: null, volFormula: 'a³',
+          baseArea: a * a, baseAreaPi: null,
+          dimTag: `a = ${fmtNum(a)}`,
+        };
+      }
+      if (kind === 'cuboid') {
+        const l = Math.max(0.1, +d.l || 8), b = Math.max(0.1, +d.b || 5), h = Math.max(0.1, +d.h || 4);
+        return {
+          csaLabel: 'LSA', curved: false, slant: null, slantFormula: null,
+          tsa: 2 * (l * b + b * h + h * l), tsaPi: null, tsaFormula: '2(lb+bh+hl)',
+          csa: 2 * h * (l + b), csaPi: null, csaFormula: '2h(l+b)',
+          vol: l * b * h, volPi: null, volFormula: 'l·b·h',
+          baseArea: l * b, baseAreaPi: null,
+          dimTag: `${fmtNum(l)}×${fmtNum(b)}×${fmtNum(h)}`,
+        };
+      }
+      if (kind === 'cylinder') {
+        const r = Math.max(0.1, +d.r || 4), h = Math.max(0.1, +d.h || 8);
+        return {
+          csaLabel: 'CSA', curved: true, slant: null, slantFormula: null,
+          tsa: 2 * PI * r * (r + h), tsaPi: 2 * r * (r + h), tsaFormula: '2πr(r+h)',
+          csa: 2 * PI * r * h, csaPi: 2 * r * h, csaFormula: '2πrh',
+          vol: PI * r * r * h, volPi: r * r * h, volFormula: 'πr²h',
+          baseArea: PI * r * r, baseAreaPi: r * r,
+          dimTag: `r = ${fmtNum(r)}, h = ${fmtNum(h)}`,
+        };
+      }
+      if (kind === 'cone') {
+        const r = Math.max(0.1, +d.r || 4), h = Math.max(0.1, +d.h || 7);
+        const l = Math.hypot(r, h);
+        return {
+          csaLabel: 'CSA', curved: true, slant: l, slantFormula: '√(r²+h²)',
+          tsa: PI * r * (r + l), tsaPi: r * (r + l), tsaFormula: 'πr(r+l)',
+          csa: PI * r * l, csaPi: r * l, csaFormula: 'πrl',
+          vol: (PI * r * r * h) / 3, volPi: (r * r * h) / 3, volFormula: '⅓πr²h',
+          baseArea: PI * r * r, baseAreaPi: r * r,
+          dimTag: `r = ${fmtNum(r)}, h = ${fmtNum(h)}, l = ${fmtNum(l)}`,
+        };
+      }
+      if (kind === 'sphere') {
+        const r = Math.max(0.1, +d.r || 5);
+        return {
+          csaLabel: 'CSA', curved: true, slant: null, slantFormula: null,
+          tsa: 4 * PI * r * r, tsaPi: 4 * r * r, tsaFormula: '4πr²',
+          csa: 4 * PI * r * r, csaPi: 4 * r * r, csaFormula: '4πr²',
+          vol: (4 / 3) * PI * r * r * r, volPi: (4 / 3) * r * r * r, volFormula: '⁴⁄₃πr³',
+          baseArea: 0, baseAreaPi: 0,
+          dimTag: `r = ${fmtNum(r)}`,
+        };
+      }
+      if (kind === 'hemisphere') {
+        const r = Math.max(0.1, +d.r || 5);
+        return {
+          csaLabel: 'CSA', curved: true, slant: null, slantFormula: null,
+          tsa: 3 * PI * r * r, tsaPi: 3 * r * r, tsaFormula: '3πr²',
+          csa: 2 * PI * r * r, csaPi: 2 * r * r, csaFormula: '2πr²',
+          vol: (2 / 3) * PI * r * r * r, volPi: (2 / 3) * r * r * r, volFormula: '⅔πr³',
+          baseArea: PI * r * r, baseAreaPi: r * r,
+          dimTag: `r = ${fmtNum(r)}`,
+        };
+      }
+      if (kind === 'pyramid') {
+        const a = Math.max(0.1, +d.a || 6), h = Math.max(0.1, +d.h || 8);
+        const l = Math.hypot(a / 2, h);
+        return {
+          csaLabel: 'LSA', curved: false, slant: l, slantFormula: '√((a/2)²+h²)',
+          tsa: a * a + 2 * a * l, tsaPi: null, tsaFormula: 'a²+2al',
+          csa: 2 * a * l, csaPi: null, csaFormula: '2al',
+          vol: (a * a * h) / 3, volPi: null, volFormula: '⅓a²h',
+          baseArea: a * a, baseAreaPi: null,
+          dimTag: `a = ${fmtNum(a)}, h = ${fmtNum(h)}, l = ${fmtNum(l)}`,
+        };
+      }
+      // prism (isosceles triangular cross-section)
+      const b = Math.max(0.1, +d.b || 6), ht = Math.max(0.1, +d.ht || 5), L = Math.max(0.1, +d.L || 8);
+      const s = Math.hypot(b / 2, ht);
+      const base = 0.5 * b * ht;
+      const lsa = (b + 2 * s) * L;
+      return {
+        csaLabel: 'LSA', curved: false, slant: null, slantFormula: null,
+        tsa: 2 * base + lsa, tsaPi: null, tsaFormula: 'b·hₜ+(b+2s)L',
+        csa: lsa, csaPi: null, csaFormula: '(b+2s)L',
+        vol: base * L, volPi: null, volFormula: '½b·hₜ·L',
+        baseArea: base, baseAreaPi: null,
+        dimTag: `b = ${fmtNum(b)}, hₜ = ${fmtNum(ht)}, L = ${fmtNum(L)}`,
+      };
+    }
+
+    function calcGroupMetrics(grp) {
+      const parts = grp.parts || [];
+      let allCurved = parts.length > 0;
+      let tsa = 0, tsaPi = 0, csa = 0, csaPi = 0, vol = 0, volPi = 0;
+      const pMetrics = parts.map(p => calcPartMetrics(p.kind, p.dims));
+      pMetrics.forEach(m => { if (!m.curved) allCurved = false; });
+
+      let addCount = 0;
+      let hollowCount = 0;
+      let contactTotal = 0, contactTotalPi = 0;
+
+      parts.forEach((p, idx) => {
+        const m = pMetrics[idx];
+        if (p.op === 'hollow') {
+          hollowCount++;
+          vol -= m.vol;
+          if (allCurved) volPi -= m.volPi;
+          tsa += (m.csa - (grp.subtractContact !== false ? m.baseArea : 0));
+          if (allCurved) tsaPi += (m.csaPi - (grp.subtractContact !== false ? m.baseAreaPi : 0));
+          csa += m.csa;
+          if (allCurved) csaPi += m.csaPi;
+        } else {
+          addCount++;
+          vol += m.vol;
+          tsa += m.tsa;
+          csa += m.csa;
+          if (allCurved) {
+            volPi += m.volPi;
+            tsaPi += m.tsaPi;
+            csaPi += m.csaPi;
+          }
+        }
+      });
+
+      if (grp.subtractContact !== false) {
+        const addIndices = parts.map((p, i) => (p.op !== 'hollow' ? i : -1)).filter(i => i >= 0);
+        for (let k = 0; k < addIndices.length - 1; k++) {
+          const m1 = pMetrics[addIndices[k]];
+          const m2 = pMetrics[addIndices[k + 1]];
+          const overlap = Math.min(m1.baseArea, m2.baseArea);
+          contactTotal += overlap * 2;
+          if (allCurved) contactTotalPi += Math.min(m1.baseAreaPi, m2.baseAreaPi) * 2;
+        }
+        tsa -= contactTotal;
+        if (allCurved) tsaPi -= contactTotalPi;
+      }
+
+      const nameList = parts.map(p => (p.op === 'hollow' ? '− ' : '') + (SOLID3D_DEFS[p.kind]?.name || p.kind));
+      const breakdown = nameList.join(' + ').replace(/\+ − /g, '− ') +
+        (contactTotal > 0 ? ' (− joined faces)' : '') +
+        (hollowCount > 0 ? ' (hollowed)' : '');
+
+      const negativeVol = vol < -0.001;
+
+      return {
+        csaLabel: allCurved ? 'CSA' : 'CSA/LSA',
+        curved: allCurved,
+        tsa: Math.max(0, tsa),
+        tsaPi: allCurved ? Math.max(0, tsaPi) : null,
+        tsaFormula: hollowCount > 0 ? 'ΣOuter − Base + Inner' : (contactTotal > 0 ? 'ΣTSA − 2×Contact' : 'ΣTSA'),
+        csa: Math.max(0, csa),
+        csaPi: allCurved ? Math.max(0, csaPi) : null,
+        csaFormula: 'ΣCSA / LSA',
+        vol: Math.max(0, vol),
+        volRaw: vol,
+        negativeVol,
+        volPi: allCurved ? Math.max(0, volPi) : null,
+        volFormula: negativeVol ? 'Cavity exceeds outer solid!' : (hollowCount > 0 ? 'V_outer − V_hollow' : 'ΣVol'),
+        breakdown,
+        partsMetrics: pMetrics,
+        addCount, hollowCount,
+      };
+    }
+
+    function getSolid3DCardLines(it) {
+      const m = it.type === 'solid3d_group' ? calcGroupMetrics(it) : calcPartMetrics(it.kind, it.dims);
+      const unit = it.unit || 'cm';
+      const exactPi = !!it.exactPi;
+      const showFormula = it.showFormula !== false;
+      const lines = [];
+      if (it.showTSA !== false) {
+        lines.push({
+          key: 'TSA',
+          val: fmtMetric(m.tsa, m.tsaPi, exactPi, 2, unit),
+          formula: showFormula ? m.tsaFormula : '',
+          color: '#2563eb',
+        });
+      }
+      if (it.showCSA !== false) {
+        lines.push({
+          key: m.csaLabel,
+          val: fmtMetric(m.csa, m.csaPi, exactPi, 2, unit),
+          formula: showFormula ? m.csaFormula : '',
+          color: '#0891b2',
+        });
+      }
+      if (it.showVol !== false) {
+        lines.push({
+          key: 'Vol.',
+          val: m.negativeVol ? 'Invalid (<0)' : fmtMetric(m.vol, m.volPi, exactPi, 3, unit),
+          formula: showFormula || m.negativeVol ? m.volFormula : '',
+          color: m.negativeVol ? '#dc2626' : '#059669',
+        });
+      }
+      return { metrics: m, lines };
+    }
+
+    function autoSizeSolid3D(it) {
+      const info = getSolid3DCardLines(it);
+      const hasCard = it.showCard !== false;
+      const partsCount = it.type === 'solid3d_group' ? Math.max(1, (it.parts || []).filter(p => p.op !== 'hollow').length) : 1;
+      const stageH = it.type === 'solid3d_group' ? clamp(118 + partsCount * 36, 155, 290) : 148;
+      if (!hasCard) {
+        it.w = Math.max(it.w || 220, 175);
+        it.h = stageH;
+        return;
+      }
+      const rowH = it.showFormula !== false || info.metrics.negativeVol ? 30 : 22;
+      const extraBreak = it.type === 'solid3d_group' ? 16 : (it.showDims !== false ? 16 : 0);
+      const slantH = (it.type === 'solid3d' && info.metrics.slant && it.showDims !== false) ? 14 : 0;
+      const cardH = 34 + info.lines.length * rowH + extraBreak + slantH + 10;
+      it.w = Math.max(it.w || 236, 224);
+      it.h = stageH + cardH;
+    }
+
+    function createSolid3D(kind, opts = {}) {
+      const def = SOLID3D_DEFS[kind] || SOLID3D_DEFS.cube;
+      const dims = Object.assign({}, def.dims, opts.dims || {});
+      const it = {
+        id: uid('s3'),
+        type: 'solid3d',
+        kind: SOLID3D_DEFS[kind] ? kind : 'cube',
+        title: opts.title || def.name,
+        dims,
+        flip: !!opts.flip,
+        unit: opts.unit || 'cm',
+        color: opts.color || SOLID3D_COLORS[0],
+        yaw: opts.yaw || 0,
+        showTSA: opts.showTSA !== undefined ? opts.showTSA : true,
+        showCSA: opts.showCSA !== undefined ? opts.showCSA : true,
+        showVol: opts.showVol !== undefined ? opts.showVol : true,
+        showFormula: opts.showFormula !== undefined ? opts.showFormula : true,
+        showDims: opts.showDims !== undefined ? opts.showDims : true,
+        showHidden: opts.showHidden !== undefined ? opts.showHidden : true,
+        showCard: opts.showCard !== undefined ? opts.showCard : true,
+        exactPi: !!opts.exactPi,
+        x: 0, y: 0, w: 238, h: 290, rot: 0,
+      };
+      autoSizeSolid3D(it);
+      const cx = opts.cx !== undefined ? opts.cx : state.camera.x;
+      const cy = opts.cy !== undefined ? opts.cy : state.camera.y;
+      it.x = cx - it.w / 2;
+      it.y = cy - it.h / 2;
+      return it;
+    }
+
+    function createSolid3DPreset(presetKey, opts = {}) {
+      let title = 'Merged 3D Solid';
+      let parts = [];
+      let color = '#2563eb';
+      if (presetKey === 'icecream') {
+        title = 'Ice Cream Cone';
+        color = '#d97706';
+        parts = [
+          { id: uid('sp'), kind: 'hemisphere', dims: { r: 3.5 }, op: 'add', flip: false },
+          { id: uid('sp'), kind: 'cone',       dims: { r: 3.5, h: 8 }, op: 'add', flip: true },
+        ];
+      } else if (presetKey === 'rocket') {
+        title = 'Cone on Cylinder';
+        color = '#0891b2';
+        parts = [
+          { id: uid('sp'), kind: 'cone',     dims: { r: 4, h: 6 }, op: 'add', flip: false },
+          { id: uid('sp'), kind: 'cylinder', dims: { r: 4, h: 9 }, op: 'add', flip: false },
+        ];
+      } else if (presetKey === 'capsule') {
+        title = 'Capsule Solid';
+        color = '#7c3aed';
+        parts = [
+          { id: uid('sp'), kind: 'hemisphere', dims: { r: 3.5 }, op: 'add', flip: false },
+          { id: uid('sp'), kind: 'cylinder',   dims: { r: 3.5, h: 8 }, op: 'add', flip: false },
+          { id: uid('sp'), kind: 'hemisphere', dims: { r: 3.5 }, op: 'add', flip: true },
+        ];
+      } else {
+        title = 'Pyramid on Cube';
+        color = '#059669';
+        parts = [
+          { id: uid('sp'), kind: 'pyramid', dims: { a: 6, h: 5 }, op: 'add', flip: false },
+          { id: uid('sp'), kind: 'cube',    dims: { a: 6 },       op: 'add', flip: false },
+        ];
+      }
+      const grp = {
+        id: uid('sg'),
+        type: 'solid3d_group',
+        title: opts.title || title,
+        parts,
+        subtractContact: true,
+        unit: opts.unit || 'cm',
+        color: opts.color || color,
+        yaw: 0,
+        showTSA: opts.showTSA !== undefined ? opts.showTSA : true,
+        showCSA: opts.showCSA !== undefined ? opts.showCSA : true,
+        showVol: opts.showVol !== undefined ? opts.showVol : true,
+        showFormula: opts.showFormula !== undefined ? opts.showFormula : true,
+        showDims: true,
+        showHidden: true,
+        showCard: true,
+        exactPi: !!opts.exactPi,
+        x: 0, y: 0, w: 256, h: 350, rot: 0,
+      };
+      autoSizeSolid3D(grp);
+      const cx = opts.cx !== undefined ? opts.cx : state.camera.x;
+      const cy = opts.cy !== undefined ? opts.cy : state.camera.y;
+      grp.x = cx - grp.w / 2;
+      grp.y = cy - grp.h / 2;
+      return grp;
+    }
+
+    function parseSolid3DPrompt(raw) {
+      const text = (raw || '').trim();
+      const low = text.toLowerCase();
+      if (!low) return null;
+
+      let unit = 'cm';
+      if (/\bmm\b/.test(low)) unit = 'mm';
+      else if (/\bmeters?\b|\bmetres?\b|\d\s*m\b/.test(low)) unit = 'm';
+      else if (/\binch(es)?\b|\d\s*in\b/.test(low)) unit = 'in';
+      else if (/\bunits?\b/.test(low)) unit = 'units';
+
+      const askTSA = /\btsa\b|\btotal\b/.test(low);
+      const askCSA = /\bcsa\b|\blsa\b|\bcurved\b|\blateral\b/.test(low);
+      const askVol = /\bvol\b|\bvolume\b|\bcapacity\b/.test(low);
+      const hasFilter = askTSA || askCSA || askVol;
+      const metricOpts = {
+        showTSA: hasFilter ? askTSA : true,
+        showCSA: hasFilter ? askCSA : true,
+        showVol: hasFilter ? askVol : true,
+        exactPi: /\bpi\b|π|\bexact\b/.test(low),
+        unit,
+      };
+
+      if (/ice\s*cream|cone\s*(\+|on|with|and)\s*hemi/.test(low)) return createSolid3DPreset('icecream', metricOpts);
+      if (/capsule|pill|2\s*hemi|hemi.*cyl.*hemi/.test(low)) return createSolid3DPreset('capsule', metricOpts);
+      if (/rocket|silo|cone\s*(\+|on|with|and)\s*cyl|cyl.*cone/.test(low)) return createSolid3DPreset('rocket', metricOpts);
+      if (/house|tent|hut|pyramid\s*(\+|on|with|and)\s*cube|cube.*pyr/.test(low)) return createSolid3DPreset('house', metricOpts);
+
+      let kind = null;
+      if (/hemisphere|\bhemi\b|dome/.test(low)) kind = 'hemisphere';
+      else if (/\bsphere\b|\bball\b|\bglobe\b/.test(low)) kind = 'sphere';
+      else if (/\bcylinder\b|\bcyl\b|\bpipe\b|\bdrum\b/.test(low)) kind = 'cylinder';
+      else if (/\bcone\b|\bfunnel\b/.test(low)) kind = 'cone';
+      else if (/\bcuboid\b|\bbrick\b|\brectangular prism\b|\bbox\b/.test(low)) kind = 'cuboid';
+      else if (/\bcube\b|\bdice\b/.test(low)) kind = 'cube';
+      else if (/\bpyramid\b/.test(low)) kind = 'pyramid';
+      else if (/\bprism\b/.test(low)) kind = 'prism';
+      if (!kind) return null;
+
+      const def = SOLID3D_DEFS[kind];
+      const dims = Object.assign({}, def.dims);
+      const named = {};
+      const re = /\b(ht|r|h|l|b|w|a|s)\s*[=:]?\s*(\d+(?:\.\d+)?)/gi;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        named[m[1].toLowerCase()] = Math.max(0.1, parseFloat(m[2]));
+      }
+      if (Object.keys(named).length > 0) {
+        if (kind === 'cube' && (named.a || named.s || named.l)) dims.a = named.a || named.s || named.l;
+        if (kind === 'cuboid') {
+          if (named.l) dims.l = named.l;
+          if (named.b || named.w) dims.b = named.b || named.w;
+          if (named.h) dims.h = named.h;
+        }
+        if (kind === 'cylinder' || kind === 'cone') {
+          if (named.r) dims.r = named.r;
+          if (named.h) dims.h = named.h;
+        }
+        if (kind === 'sphere' || kind === 'hemisphere') {
+          if (named.r) dims.r = named.r;
+        }
+        if (kind === 'pyramid') {
+          if (named.a || named.b || named.s) dims.a = named.a || named.b || named.s;
+          if (named.h) dims.h = named.h;
+        }
+        if (kind === 'prism') {
+          if (named.b || named.a) dims.b = named.b || named.a;
+          if (named.ht || named.h) dims.ht = named.ht || named.h;
+          if (named.l) dims.L = named.l;
+        }
+      } else {
+        const nums = (text.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => n > 0);
+        def.keys.forEach((kd, idx) => {
+          if (nums[idx] !== undefined) dims[kd.k] = nums[idx];
+        });
+      }
+
+      return createSolid3D(kind, Object.assign({}, metricOpts, { dims }));
+    }
+
+    function mergeSelectedSolids3D() {
+      const sel = state.items.filter(x => selectedIds.has(x.id) && (x.type === 'solid3d' || x.type === 'solid3d_group'));
+      if (sel.length < 2) { showToast('Select 2+ 3D shapes first (Shift+Click)'); return; }
+      sel.sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2));
+      const parts = [];
+      let avgX = 0, avgY = 0;
+      sel.forEach(it => {
+        avgX += it.x + it.w / 2;
+        avgY += it.y + it.h / 2;
+        if (it.type === 'solid3d_group') {
+          it.parts.forEach(p => parts.push({ id: uid('sp'), kind: p.kind, dims: Object.assign({}, p.dims), op: p.op || 'add', flip: !!p.flip }));
+        } else {
+          parts.push({ id: uid('sp'), kind: it.kind, dims: Object.assign({}, it.dims), op: 'add', flip: !!it.flip });
+        }
+      });
+      if (parts.length >= 2) {
+        const last = parts[parts.length - 1];
+        if (last.kind === 'hemisphere' && !last.flip) last.flip = true;
+        if (parts[0].kind === 'hemisphere' && parts[0].flip) parts[0].flip = false;
+      }
+      avgX /= sel.length;
+      avgY /= sel.length;
+      const first = sel[0];
+      const names = [...new Set(parts.map(p => SOLID3D_DEFS[p.kind]?.name || p.kind))];
+      const grp = {
+        id: uid('sg'),
+        type: 'solid3d_group',
+        title: names.slice(0, 3).join(' + '),
+        parts,
+        subtractContact: true,
+        unit: first.unit || 'cm',
+        color: first.color || '#2563eb',
+        yaw: 0,
+        showTSA: first.showTSA !== false,
+        showCSA: first.showCSA !== false,
+        showVol: first.showVol !== false,
+        showFormula: first.showFormula !== false,
+        showDims: true,
+        showHidden: true,
+        showCard: true,
+        exactPi: !!first.exactPi,
+        x: 0, y: 0, w: 256, h: 350, rot: 0,
+      };
+      autoSizeSolid3D(grp);
+      grp.x = avgX - grp.w / 2;
+      grp.y = avgY - grp.h / 2;
+      const removeIds = new Set(sel.map(x => x.id));
+      state.items = state.items.filter(x => !removeIds.has(x.id));
+      state.items.push(grp);
+      selectedIds = new Set([grp.id]);
+      pushHistory();
+      updatePropsBar();
+      renderSolid3DInspector();
+      requestRender();
+      showToast(`Merged ${parts.length} 3D shapes!`);
+    }
+
+    function attachPartToSolid3D(target, newKind) {
+      if (!target || !SOLID3D_DEFS[newKind]) return;
+      const def = SOLID3D_DEFS[newKind];
+      const baseDims = Object.assign({}, def.dims);
+      const refPart = target.type === 'solid3d_group' ? target.parts[0] : target;
+      if (refPart && refPart.dims) {
+        if (refPart.dims.r && (newKind === 'cone' || newKind === 'cylinder' || newKind === 'hemisphere' || newKind === 'sphere')) {
+          baseDims.r = refPart.dims.r;
+        }
+        if (refPart.dims.a && (newKind === 'cube' || newKind === 'pyramid')) {
+          baseDims.a = refPart.dims.a;
+        }
+      }
+      if (target.type === 'solid3d') {
+        const cx = target.x + target.w / 2, cy = target.y + target.h / 2;
+        const pTop = { id: uid('sp'), kind: newKind, dims: baseDims, op: 'add', flip: false };
+        const pBot = { id: uid('sp'), kind: target.kind, dims: Object.assign({}, target.dims), op: 'add', flip: !!target.flip };
+        const ordered = (newKind === 'hemisphere' && target.kind === 'cone')
+          ? [pTop, Object.assign(pBot, { flip: true })]
+          : (newKind === 'cone' || newKind === 'pyramid' || newKind === 'hemisphere')
+            ? [pTop, pBot]
+            : [pBot, pTop];
+        const grp = {
+          id: uid('sg'),
+          type: 'solid3d_group',
+          title: `${SOLID3D_DEFS[ordered[0].kind].name} + ${SOLID3D_DEFS[ordered[1].kind].name}`,
+          parts: ordered,
+          subtractContact: true,
+          unit: target.unit || 'cm',
+          color: target.color || '#2563eb',
+          yaw: target.yaw || 0,
+          showTSA: target.showTSA !== false,
+          showCSA: target.showCSA !== false,
+          showVol: target.showVol !== false,
+          showFormula: target.showFormula !== false,
+          showDims: target.showDims !== false,
+          showHidden: target.showHidden !== false,
+          showCard: target.showCard !== false,
+          exactPi: !!target.exactPi,
+          x: 0, y: 0, w: 256, h: 350, rot: 0,
+        };
+        autoSizeSolid3D(grp);
+        grp.x = cx - grp.w / 2;
+        grp.y = cy - grp.h / 2;
+        const idx = state.items.indexOf(target);
+        if (idx >= 0) state.items[idx] = grp; else state.items.push(grp);
+        selectedIds = new Set([grp.id]);
+        pushHistory();
+        updatePropsBar();
+        renderSolid3DInspector();
+        requestRender();
+        showToast(`Merged ${def.name} onto ${SOLID3D_DEFS[target.kind].name}!`);
+      } else if (target.type === 'solid3d_group') {
+        target.parts.push({ id: uid('sp'), kind: newKind, dims: baseDims, op: 'add', flip: newKind === 'hemisphere' });
+        autoSizeSolid3D(target);
+        pushHistory();
+        updatePropsBar();
+        renderSolid3DInspector();
+        requestRender();
+        showToast(`Attached ${def.name}`);
+      }
+    }
+
+    function unmergeSolid3D(grp) {
+      if (!grp || grp.type !== 'solid3d_group' || !grp.parts.length) return;
+      const idx = state.items.indexOf(grp);
+      if (idx >= 0) state.items.splice(idx, 1);
+      const spacing = 220;
+      const startX = grp.x + grp.w / 2 - ((grp.parts.length - 1) * spacing) / 2;
+      const cy = grp.y + grp.h / 2;
+      const newIds = [];
+      grp.parts.forEach((p, i) => {
+        const it = createSolid3D(p.kind, {
+          dims: p.dims, flip: p.flip, unit: grp.unit, color: grp.color,
+          showTSA: grp.showTSA, showCSA: grp.showCSA, showVol: grp.showVol,
+          showFormula: grp.showFormula, exactPi: grp.exactPi,
+          cx: startX + i * spacing, cy,
+        });
+        state.items.push(it);
+        newIds.push(it.id);
+      });
+      selectedIds = new Set(newIds);
+      pushHistory();
+      updatePropsBar();
+      renderSolid3DInspector();
+      requestRender();
+      showToast(`Unmerged into ${newIds.length} shapes`);
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#2563eb');
+      if (!m) return { r: 37, g: 99, b: 235 };
+      return { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) };
+    }
+    function rgbaStr(hex, a) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+    function shadeHex(hex, amt) {
+      const { r, g, b } = hexToRgb(hex);
+      const f = v => clamp(Math.round(v + amt), 0, 255);
+      return `rgb(${f(r)},${f(g)},${f(b)})`;
+    }
+
+    function getPartWidthFactor(p) {
+      const d = p.dims || {};
+      if (p.kind === 'cube' || p.kind === 'pyramid') return (+d.a || 6) * 0.5;
+      if (p.kind === 'cuboid') return (+d.l || 8) * 0.5;
+      if (p.kind === 'prism') return (+d.b || 6) * 0.5;
+      return Math.max(0.5, +d.r || 4);
+    }
+
+    function drawSingleSolidShape(c, kind, dims, cx, cy, boxW, boxH, color, opts = {}) {
+      const flip = !!opts.flip;
+      const isHollow = opts.op === 'hollow';
+      const showHidden = opts.showHidden !== false;
+      const showDims = opts.showDims !== false;
+      const yaw = (opts.yaw || 0) * Math.PI / 180;
+      const stroke = isHollow ? '#dc2626' : shadeHex(color, -45);
+      const fillTop = isHollow ? 'rgba(239,68,68,0.12)' : rgbaStr(color, 0.24);
+      const fillFront = isHollow ? 'rgba(239,68,68,0.18)' : rgbaStr(color, 0.40);
+      const fillSide = isHollow ? 'rgba(239,68,68,0.28)' : rgbaStr(color, 0.58);
+      const isDark = SURFACES[state.surface]?.uiDark;
+
+      c.save();
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.lineWidth = 1.8;
+      if (isHollow) c.setLineDash([5, 3]);
+
+      const drawDim = (txt, x, y, align = 'left') => {
+        if (!showDims) return;
+        c.save();
+        c.setLineDash([]);
+        c.font = '600 10px Inter, sans-serif';
+        c.fillStyle = isDark ? '#cbd5e1' : '#334155';
+        c.textAlign = align;
+        c.textBaseline = 'middle';
+        c.fillText(txt, x, y);
+        c.restore();
+      };
+
+      if (kind === 'cube' || kind === 'cuboid') {
+        const l = kind === 'cube' ? (+dims.a || 6) : (+dims.l || 8);
+        const b = kind === 'cube' ? (+dims.a || 6) : (+dims.b || 5);
+        const h = kind === 'cube' ? (+dims.a || 6) : (+dims.h || 4);
+        const maxD = Math.max(l, b, h, 1);
+        const scale = Math.min(boxW * 0.48, boxH * 0.54) / maxD;
+        const w = l * scale, d = b * scale * 0.52, ht = h * scale;
+        const dx = d * (0.72 + Math.sin(yaw) * 0.35), dy = -d * 0.56;
+        const fx = cx - (w + dx) / 2, fy = cy + (ht + dy) / 2;
+
+        if (showHidden) {
+          c.save();
+          c.strokeStyle = rgbaStr(color, 0.42);
+          c.setLineDash([4, 3]);
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(fx + dx, fy + dy); c.lineTo(fx, fy);
+          c.moveTo(fx + dx, fy + dy); c.lineTo(fx + dx + w, fy + dy);
+          c.moveTo(fx + dx, fy + dy); c.lineTo(fx + dx, fy + dy - ht);
+          c.stroke();
+          c.restore();
+        }
+        c.fillStyle = fillFront; c.strokeStyle = stroke;
+        c.beginPath(); c.rect(fx, fy - ht, w, ht); c.fill(); c.stroke();
+        c.fillStyle = fillTop;
+        c.beginPath();
+        c.moveTo(fx, fy - ht); c.lineTo(fx + dx, fy - ht + dy);
+        c.lineTo(fx + w + dx, fy - ht + dy); c.lineTo(fx + w, fy - ht);
+        c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = fillSide;
+        c.beginPath();
+        c.moveTo(fx + w, fy - ht); c.lineTo(fx + w + dx, fy - ht + dy);
+        c.lineTo(fx + w + dx, fy + dy); c.lineTo(fx + w, fy);
+        c.closePath(); c.fill(); c.stroke();
+
+        if (kind === 'cube') {
+          drawDim(`a=${fmtNum(l)}`, fx + w / 2, fy + 11, 'center');
+        } else {
+          drawDim(`l=${fmtNum(l)}`, fx + w / 2, fy + 11, 'center');
+          drawDim(`h=${fmtNum(h)}`, fx - 5, fy - ht / 2, 'right');
+          drawDim(`b=${fmtNum(b)}`, fx + w + dx * 0.55 + 5, fy + dy * 0.45 + 6, 'left');
+        }
+      } else if (kind === 'cylinder') {
+        const r = Math.max(0.5, +dims.r || 4), h = Math.max(0.5, +dims.h || 8);
+        const rx = opts.forceRx || clamp(boxW * 0.30, 28, 56);
+        const ry = rx * 0.31;
+        const ch = opts.forceH || clamp(boxH * 0.58 * clamp(h / (r * 2), 0.55, 1.35), 36, boxH - ry * 2.2);
+        const topY = cy - ch / 2, botY = cy + ch / 2;
+
+        const grad = c.createLinearGradient(cx - rx, 0, cx + rx, 0);
+        if (isHollow) {
+          grad.addColorStop(0, 'rgba(239,68,68,0.22)');
+          grad.addColorStop(0.5, 'rgba(255,255,255,0.25)');
+          grad.addColorStop(1, 'rgba(239,68,68,0.32)');
+        } else {
+          grad.addColorStop(0, rgbaStr(color, 0.56));
+          grad.addColorStop(0.32, rgbaStr(color, 0.20));
+          grad.addColorStop(0.75, rgbaStr(color, 0.42));
+          grad.addColorStop(1, rgbaStr(color, 0.68));
+        }
+        c.fillStyle = grad; c.strokeStyle = stroke;
+        c.beginPath();
+        c.ellipse(cx, botY, rx, ry, 0, 0, Math.PI, false);
+        c.lineTo(cx - rx, topY);
+        c.ellipse(cx, topY, rx, ry, 0, Math.PI, 0, false);
+        c.lineTo(cx + rx, botY);
+        c.closePath(); c.fill(); c.stroke();
+
+        c.fillStyle = fillTop;
+        c.beginPath(); c.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        if (showHidden) {
+          c.save(); c.strokeStyle = rgbaStr(color, 0.45); c.setLineDash([4, 3]); c.lineWidth = 1.2;
+          c.beginPath(); c.ellipse(cx, botY, rx, ry, 0, Math.PI, Math.PI * 2); c.stroke(); c.restore();
+        }
+        if (showDims) {
+          c.save(); c.strokeStyle = stroke; c.setLineDash([3, 2]); c.lineWidth = 1.2;
+          c.beginPath(); c.moveTo(cx, topY); c.lineTo(cx + rx, topY); c.stroke(); c.restore();
+          drawDim(`r=${fmtNum(r)}`, cx + rx / 2, topY - 9, 'center');
+          drawDim(`h=${fmtNum(h)}`, cx + rx + 6, cy, 'left');
+        }
+      } else if (kind === 'cone') {
+        const r = Math.max(0.5, +dims.r || 4), h = Math.max(0.5, +dims.h || 7);
+        const rx = opts.forceRx || clamp(boxW * 0.30, 28, 56);
+        const ry = rx * 0.30;
+        const ch = opts.forceH || clamp(boxH * 0.68, 42, boxH - ry * 2);
+        const apexY = flip ? cy + ch / 2 : cy - ch / 2;
+        const baseY = flip ? cy - ch / 2 : cy + ch / 2;
+
+        const grad = c.createLinearGradient(cx - rx, 0, cx + rx, 0);
+        grad.addColorStop(0, isHollow ? 'rgba(239,68,68,0.22)' : rgbaStr(color, 0.56));
+        grad.addColorStop(0.35, isHollow ? 'rgba(255,255,255,0.25)' : rgbaStr(color, 0.22));
+        grad.addColorStop(1, isHollow ? 'rgba(239,68,68,0.34)' : rgbaStr(color, 0.68));
+        c.fillStyle = grad; c.strokeStyle = stroke;
+        c.beginPath();
+        c.moveTo(cx, apexY);
+        c.lineTo(cx - rx, baseY);
+        c.ellipse(cx, baseY, rx, ry, 0, Math.PI, 0, flip);
+        c.closePath(); c.fill(); c.stroke();
+
+        if (flip) {
+          c.fillStyle = fillTop;
+          c.beginPath(); c.ellipse(cx, baseY, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else if (showHidden) {
+          c.save(); c.strokeStyle = rgbaStr(color, 0.45); c.setLineDash([4, 3]); c.lineWidth = 1.2;
+          c.beginPath(); c.ellipse(cx, baseY, rx, ry, 0, Math.PI, Math.PI * 2); c.stroke(); c.restore();
+        }
+        if (showDims) {
+          c.save(); c.strokeStyle = stroke; c.setLineDash([3, 2]); c.lineWidth = 1.1;
+          c.beginPath(); c.moveTo(cx, baseY); c.lineTo(cx, apexY); c.moveTo(cx, baseY); c.lineTo(cx + rx, baseY); c.stroke(); c.restore();
+          drawDim(`h=${fmtNum(h)}`, cx - 4, (baseY + apexY) / 2, 'right');
+          drawDim(`r=${fmtNum(r)}`, cx + rx / 2, flip ? baseY - 9 : baseY + 12, 'center');
+        }
+      } else if (kind === 'sphere') {
+        const r = Math.max(0.5, +dims.r || 5);
+        const rad = opts.forceRx || clamp(Math.min(boxW, boxH) * 0.36, 26, 52);
+        const grad = c.createRadialGradient(cx - rad * 0.32, cy - rad * 0.32, rad * 0.08, cx, cy, rad);
+        grad.addColorStop(0, isHollow ? 'rgba(255,255,255,0.65)' : '#e0f2fe');
+        grad.addColorStop(0.32, isHollow ? 'rgba(239,68,68,0.22)' : rgbaStr(color, 0.34));
+        grad.addColorStop(1, isHollow ? 'rgba(239,68,68,0.42)' : shadeHex(color, -25));
+        c.fillStyle = grad; c.strokeStyle = stroke;
+        c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        c.beginPath(); c.ellipse(cx, cy, rad, rad * 0.28, 0, 0, Math.PI); c.stroke();
+        if (showHidden) {
+          c.save(); c.strokeStyle = rgbaStr(color, 0.45); c.setLineDash([4, 3]); c.lineWidth = 1.2;
+          c.beginPath(); c.ellipse(cx, cy, rad, rad * 0.28, 0, Math.PI, Math.PI * 2); c.stroke(); c.restore();
+        }
+        if (showDims) {
+          c.save(); c.strokeStyle = stroke; c.setLineDash([3, 2]); c.lineWidth = 1.2;
+          c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + rad, cy); c.stroke(); c.restore();
+          drawDim(`r=${fmtNum(r)}`, cx + rad * 0.48, cy - 9, 'center');
+        }
+      } else if (kind === 'hemisphere') {
+        const r = Math.max(0.5, +dims.r || 5);
+        const rx = opts.forceRx || clamp(boxW * 0.33, 28, 56);
+        const ry = rx * 0.30;
+        const baseY = flip ? cy - rx * 0.38 : cy + rx * 0.38;
+
+        const grad = c.createRadialGradient(cx - rx * 0.3, flip ? baseY + rx * 0.25 : baseY - rx * 0.42, rx * 0.08, cx, baseY, rx * 1.15);
+        grad.addColorStop(0, isHollow ? 'rgba(255,255,255,0.6)' : '#e0f2fe');
+        grad.addColorStop(0.4, isHollow ? 'rgba(239,68,68,0.22)' : rgbaStr(color, 0.38));
+        grad.addColorStop(1, isHollow ? 'rgba(239,68,68,0.40)' : shadeHex(color, -25));
+        c.fillStyle = grad; c.strokeStyle = stroke;
+        c.beginPath();
+        if (flip) c.arc(cx, baseY, rx, 0, Math.PI, false);
+        else c.arc(cx, baseY, rx, Math.PI, 0, false);
+        c.closePath(); c.fill(); c.stroke();
+
+        c.fillStyle = fillTop;
+        c.beginPath();
+        if (flip) {
+          c.ellipse(cx, baseY, rx, ry, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        } else {
+          c.ellipse(cx, baseY, rx, ry, 0, 0, Math.PI, false); c.stroke();
+          if (showHidden) {
+            c.save(); c.strokeStyle = rgbaStr(color, 0.45); c.setLineDash([4, 3]); c.lineWidth = 1.2;
+            c.beginPath(); c.ellipse(cx, baseY, rx, ry, 0, Math.PI, Math.PI * 2); c.stroke(); c.restore();
+          }
+        }
+        if (showDims) {
+          c.save(); c.strokeStyle = stroke; c.setLineDash([3, 2]); c.lineWidth = 1.1;
+          c.beginPath(); c.moveTo(cx, baseY); c.lineTo(cx + rx, baseY); c.stroke(); c.restore();
+          drawDim(`r=${fmtNum(r)}`, cx + rx * 0.5, flip ? baseY - 9 : baseY + 12, 'center');
+        }
+      } else if (kind === 'pyramid') {
+        const a = Math.max(1, +dims.a || 6), h = Math.max(1, +dims.h || 8);
+        const bw = clamp(boxW * 0.48, 48, 92);
+        const ddx = bw * 0.30, ddy = -bw * 0.24;
+        const ch = opts.forceH || clamp(boxH * 0.62, 42, 86);
+        const fx = cx - (bw + ddx) / 2, fy = cy + ch / 2 - ddy * 0.35;
+        const apex = { x: cx, y: fy - ch + ddy * 0.45 };
+
+        if (showHidden) {
+          c.save(); c.strokeStyle = rgbaStr(color, 0.42); c.setLineDash([4, 3]); c.lineWidth = 1.2;
+          c.beginPath();
+          c.moveTo(fx, fy); c.lineTo(fx + ddx, fy + ddy); c.lineTo(fx + bw + ddx, fy + ddy);
+          c.moveTo(apex.x, apex.y); c.lineTo(fx + ddx, fy + ddy);
+          c.stroke(); c.restore();
+        }
+        c.strokeStyle = stroke;
+        c.fillStyle = fillFront;
+        c.beginPath(); c.moveTo(apex.x, apex.y); c.lineTo(fx, fy); c.lineTo(fx + bw, fy); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = fillSide;
+        c.beginPath(); c.moveTo(apex.x, apex.y); c.lineTo(fx + bw, fy); c.lineTo(fx + bw + ddx, fy + ddy); c.closePath(); c.fill(); c.stroke();
+
+        drawDim(`a=${fmtNum(a)}`, fx + bw / 2, fy + 11, 'center');
+        drawDim(`h=${fmtNum(h)}`, fx + bw + ddx + 6, (apex.y + fy) / 2, 'left');
+      } else if (kind === 'prism') {
+        const b = Math.max(1, +dims.b || 6), L = Math.max(1, +dims.L || 8);
+        const bw = clamp(boxW * 0.38, 40, 74);
+        const th = clamp(boxH * 0.50, 36, 70);
+        const dx = clamp(boxW * 0.25, 24, 48), dy = -th * 0.30;
+        const fx = cx - (bw + dx) / 2, fy = cy + th / 2 - dy * 0.35;
+
+        if (showHidden) {
+          c.save(); c.strokeStyle = rgbaStr(color, 0.42); c.setLineDash([4, 3]); c.lineWidth = 1.2;
+          c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + dx, fy + dy); c.lineTo(fx + bw + dx, fy + dy); c.stroke();
+          c.restore();
+        }
+        c.strokeStyle = stroke;
+        c.fillStyle = fillFront;
+        c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + bw, fy); c.lineTo(fx + bw / 2, fy - th); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = fillSide;
+        c.beginPath();
+        c.moveTo(fx + bw / 2, fy - th); c.lineTo(fx + bw / 2 + dx, fy - th + dy);
+        c.lineTo(fx + bw + dx, fy + dy); c.lineTo(fx + bw, fy);
+        c.closePath(); c.fill(); c.stroke();
+
+        drawDim(`b=${fmtNum(b)}`, fx + bw / 2, fy + 11, 'center');
+        drawDim(`L=${fmtNum(L)}`, fx + bw + dx * 0.6 + 6, fy + dy * 0.35 + 4, 'left');
+      }
+      c.restore();
+    }
+
+    function drawSolid3DItem(c, it) {
+      const isDark = SURFACES[state.surface]?.uiDark;
+      const info = getSolid3DCardLines(it);
+      const hasCard = it.showCard !== false;
+      const partsCount = it.type === 'solid3d_group' ? Math.max(1, (it.parts || []).filter(p => p.op !== 'hollow').length) : 1;
+      const stageH = it.type === 'solid3d_group' ? clamp(118 + partsCount * 36, 155, 290) : 148;
+
+      c.save();
+      c.shadowColor = isDark ? 'rgba(0,0,0,0.45)' : 'rgba(15,23,42,0.10)';
+      c.shadowBlur = 16;
+      c.shadowOffsetY = 5;
+      roundRectPath(0, 0, it.w, it.h, 14, c);
+      c.fillStyle = isDark ? '#1c212e' : '#ffffff';
+      c.fill();
+      c.restore();
+
+      roundRectPath(0, 0, it.w, it.h, 14, c);
+      c.strokeStyle = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.09)';
+      c.lineWidth = 1.2;
+      c.stroke();
+
+      c.save();
+      roundRectPath(6, 6, it.w - 12, stageH - 8, 10, c);
+      c.fillStyle = isDark ? 'rgba(255,255,255,0.03)' : rgbaStr(it.color || '#2563eb', 0.045);
+      c.fill();
+      c.restore();
+
+      if (it.type === 'solid3d') {
+        drawSingleSolidShape(c, it.kind, it.dims, it.w / 2, stageH / 2 + 2, it.w - 30, stageH - 22, it.color || '#2563eb', {
+          flip: it.flip, showHidden: it.showHidden, showDims: it.showDims, yaw: it.yaw,
+        });
+      } else {
+        const addParts = (it.parts || []).filter(p => p.op !== 'hollow');
+        const hollowParts = (it.parts || []).filter(p => p.op === 'hollow');
+        const usableH = stageH - 30;
+        const unitH = usableH / Math.max(1, addParts.length);
+        const maxWidthFactor = Math.max(0.5, ...addParts.map(getPartWidthFactor));
+        const maxRx = clamp(it.w * 0.24, 30, 48);
+        let curBottom = 16 + usableH;
+
+        for (let i = addParts.length - 1; i >= 0; i--) {
+          const p = addParts[i];
+          const pRx = clamp((getPartWidthFactor(p) / maxWidthFactor) * maxRx, 20, maxRx);
+          const slotCy = curBottom - unitH / 2;
+          drawSingleSolidShape(c, p.kind, p.dims, it.w / 2, slotCy, it.w - 40, unitH + 8, it.color || '#2563eb', {
+            flip: p.flip, showHidden: it.showHidden, showDims: false, yaw: it.yaw,
+            forceRx: pRx,
+            forceH: p.kind === 'hemisphere' ? pRx * 0.9 : Math.max(36, unitH * 0.88),
+          });
+          if (i > 0) {
+            const seamRx = Math.min(pRx, clamp((getPartWidthFactor(addParts[i - 1]) / maxWidthFactor) * maxRx, 20, maxRx));
+            c.save();
+            c.strokeStyle = rgbaStr(it.color || '#2563eb', 0.45);
+            c.setLineDash([4, 3]);
+            c.lineWidth = 1.2;
+            c.beginPath();
+            c.moveTo(it.w / 2 - seamRx + 2, curBottom - unitH + 2);
+            c.lineTo(it.w / 2 + seamRx - 2, curBottom - unitH + 2);
+            c.stroke();
+            c.restore();
+          }
+          curBottom -= unitH * 0.88;
+        }
+        hollowParts.forEach((p, idx) => {
+          const hRx = clamp((getPartWidthFactor(p) / maxWidthFactor) * maxRx * 0.9, 18, maxRx * 0.85);
+          drawSingleSolidShape(c, p.kind, p.dims, it.w / 2, stageH * 0.45 + idx * 14, it.w - 60, unitH * 0.85, '#dc2626', {
+            flip: p.flip !== undefined ? p.flip : true, op: 'hollow', showHidden: true, showDims: false,
+            forceRx: hRx, forceH: Math.max(28, hRx * 0.95),
+          });
+        });
+        c.save();
+        roundRectPath(12, 12, 68, 18, 9, c);
+        c.fillStyle = rgbaStr(it.color || '#2563eb', 0.14);
+        c.fill();
+        c.font = '700 9.5px Inter, sans-serif';
+        c.fillStyle = it.color || '#2563eb';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(`MERGED (${(it.parts || []).length})`, 46, 21);
+        c.restore();
+      }
+
+      if (!hasCard) return;
+
+      let y = stageH + 8;
+      c.font = '700 13px Inter, sans-serif';
+      c.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.fillText((it.title || '3D Solid').slice(0, 26), 14, y + 10);
+
+      c.font = '600 10px ui-monospace, monospace';
+      c.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      c.textAlign = 'right';
+      c.fillText(it.exactPi ? `exact π · ${it.unit || 'cm'}` : (it.unit || 'cm'), it.w - 14, y + 10);
+      y += 18;
+
+      if (it.type === 'solid3d_group') {
+        c.font = '500 10px Inter, sans-serif';
+        c.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        c.textAlign = 'left';
+        c.fillText(info.metrics.breakdown.slice(0, 38), 14, y + 9);
+        y += 16;
+      } else if (it.showDims !== false) {
+        c.font = '500 10.5px ui-monospace, monospace';
+        c.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        c.textAlign = 'left';
+        c.fillText(info.metrics.dimTag, 14, y + 9);
+        y += 16;
+        if (info.metrics.slant) {
+          c.fillText(`slant l = ${info.metrics.slantFormula || '√(r²+h²)'} ≈ ${fmtNum(info.metrics.slant)} ${it.unit || 'cm'}`, 14, y + 7);
+          y += 14;
+        }
+      }
+
+      c.strokeStyle = isDark ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.08)';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(14, y + 2); c.lineTo(it.w - 14, y + 2); c.stroke();
+      y += 8;
+
+      const rowH = it.showFormula !== false || info.metrics.negativeVol ? 30 : 22;
+      for (const ln of info.lines) {
+        c.font = '700 11px Inter, sans-serif';
+        c.fillStyle = ln.color;
+        c.textAlign = 'left';
+        c.fillText(ln.key, 14, y + 12);
+
+        c.font = '700 12px ui-monospace, monospace';
+        c.fillStyle = ln.color === '#dc2626' ? '#dc2626' : (isDark ? '#f8fafc' : '#0f172a');
+        c.textAlign = 'right';
+        c.fillText(ln.val, it.w - 14, y + 12);
+
+        if (ln.formula) {
+          c.font = '500 9.5px ui-monospace, monospace';
+          c.fillStyle = ln.color === '#dc2626' ? '#dc2626' : (isDark ? '#94a3b8' : '#64748b');
+          c.textAlign = 'left';
+          c.fillText(ln.formula, 14, y + 23);
+        }
+        y += rowH;
+      }
+    }
+
+    function renderSolid3DInspector() {
+      const panel = document.getElementById('solid3d-inspector');
+      if (!panel) return;
+      const sel = selectedIds.size === 1 ? state.items.find(x => selectedIds.has(x.id)) : null;
+      if (!sel || (sel.type !== 'solid3d' && sel.type !== 'solid3d_group')) {
+        panel.classList.add('hidden');
+        return;
+      }
+      if (panel.dataset.hiddenByUser === sel.id) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const isGrp = sel.type === 'solid3d_group';
+      const unitOpts = ['cm', 'm', 'mm', 'in', 'units'].map(u => `<option value="${u}" ${(sel.unit || 'cm') === u ? 'selected' : ''}>${u}</option>`).join('');
+
+      let bodyHtml = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold">${isGrp ? 'Merged 3D Solid' : escapeHtml(SOLID3D_DEFS[sel.kind]?.name || '3D Solid')}</span>
+          <button id="s3d-insp-close" class="tool-btn !w-6 !h-6" aria-label="Close inspector" title="Close">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="flex gap-1.5 mb-2">
+          <input id="s3d-insp-title" type="text" class="live-input flex-1" value="${escapeHtml(sel.title || '')}" aria-label="Shape name" placeholder="Name..." />
+          <select id="s3d-insp-unit" class="live-input" style="width:68px; padding:5px 4px;" aria-label="Unit">${unitOpts}</select>
+        </div>
+        <div class="text-[10.5px] font-semibold mb-1" style="color:var(--ui-muted);">Show metrics</div>
+        <div class="flex flex-wrap gap-1 mb-2.5">
+          <button type="button" class="s3d-chip ${sel.showTSA !== false ? 'active' : ''}" data-s3d-flag="showTSA">TSA</button>
+          <button type="button" class="s3d-chip ${sel.showCSA !== false ? 'active' : ''}" data-s3d-flag="showCSA">${isGrp ? 'CSA/LSA' : (SOLID3D_DEFS[sel.kind]?.csaLabel || 'CSA')}</button>
+          <button type="button" class="s3d-chip ${sel.showVol !== false ? 'active' : ''}" data-s3d-flag="showVol">Vol.</button>
+          <button type="button" class="s3d-chip ${sel.showFormula !== false ? 'active' : ''}" data-s3d-flag="showFormula">Formula</button>
+          <button type="button" class="s3d-chip ${sel.exactPi ? 'active' : ''}" data-s3d-flag="exactPi">Exact π</button>
+          <button type="button" class="s3d-chip ${sel.showDims !== false ? 'active' : ''}" data-s3d-flag="showDims">Dims</button>
+          <button type="button" class="s3d-chip ${sel.showHidden !== false ? 'active' : ''}" data-s3d-flag="showHidden">Dashed</button>
+          <button type="button" class="s3d-chip ${sel.showCard !== false ? 'active' : ''}" data-s3d-flag="showCard">Card</button>
+        </div>
+      `;
+
+      if (!isGrp) {
+        const def = SOLID3D_DEFS[sel.kind];
+        bodyHtml += `<div class="text-[10.5px] font-semibold mb-1" style="color:var(--ui-muted);">Dimensions (${escapeHtml(sel.unit || 'cm')})</div><div class="s3d-num-row mb-2.5">`;
+        def.keys.forEach(kd => {
+          bodyHtml += `<label class="text-[10px] font-medium block" style="color:var(--ui-muted);">${escapeHtml(kd.label)}<input type="number" step="0.5" min="${kd.min}" max="${kd.max}" class="live-input mt-0.5 !py-1 !px-2" data-s3d-dim="${kd.k}" value="${escapeHtml(sel.dims[kd.k])}" /></label>`;
+        });
+        bodyHtml += `</div>`;
+        if (sel.kind === 'cone' || sel.kind === 'hemisphere') {
+          bodyHtml += `<button type="button" id="s3d-insp-flip" class="live-secondary-btn mb-2.5" style="width:100%;">Flip upside down (${sel.flip ? 'Inverted' : 'Upright'})</button>`;
+        }
+        bodyHtml += `
+          <div class="text-[10.5px] font-semibold mb-1" style="color:var(--ui-muted);">Merge / Attach another 3D shape</div>
+          <div class="flex gap-1.5 mb-2">
+            <select id="s3d-attach-kind" class="live-input flex-1" style="padding:5px 6px;" aria-label="Choose shape to attach">
+              ${Object.entries(SOLID3D_DEFS).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)}</option>`).join('')}
+            </select>
+            <button type="button" id="s3d-btn-attach" class="live-primary-btn" style="width:auto; padding:6px 10px;">+ Merge</button>
+          </div>
+        `;
+      } else {
+        bodyHtml += `<label class="flex items-center justify-between text-[11px] mb-2 cursor-pointer"><span>Subtract hidden contact faces</span><input id="s3d-chk-contact" type="checkbox" ${sel.subtractContact !== false ? 'checked' : ''} class="accent-blue-600 w-4 h-4 cursor-pointer" /></label>`;
+        bodyHtml += `<div class="text-[10.5px] font-semibold mb-1" style="color:var(--ui-muted);">Merged Parts (${sel.parts.length})</div><div class="space-y-1.5 mb-2.5">`;
+        sel.parts.forEach((p, idx) => {
+          const def = SOLID3D_DEFS[p.kind];
+          const isH = p.op === 'hollow';
+          bodyHtml += `<div class="s3d-part-row">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[11px] font-semibold truncate">${idx + 1}. ${escapeHtml(def.name)}</span>
+              <div class="flex gap-1">
+                <button type="button" class="s3d-mini-btn ${isH ? 'hollow' : 'join'}" data-part-op="${idx}" title="Toggle Join (+) or Hollow Out (−)">${isH ? '− Hollow' : '+ Join'}</button>
+                ${sel.parts.length > 1 ? `<button type="button" class="s3d-mini-btn" data-part-del="${idx}" title="Remove part" style="color:#dc2626;">×</button>` : ''}
+              </div>
+            </div>
+            <div class="flex gap-1.5 flex-wrap">
+              ${def.keys.map(kd => `<label class="text-[9.5px] flex items-center gap-1" style="color:var(--ui-muted);">${escapeHtml(kd.k)}<input type="number" step="0.5" min="${kd.min}" class="live-input !py-0.5 !px-1.5" style="width:52px; font-size:11px;" data-part-dim="${idx}:${kd.k}" value="${escapeHtml(p.dims[kd.k])}" /></label>`).join('')}
+              ${(p.kind === 'cone' || p.kind === 'hemisphere') ? `<button type="button" class="s3d-mini-btn" data-part-flip="${idx}">Flip</button>` : ''}
+            </div>
+          </div>`;
+        });
+        bodyHtml += `</div>
+          <div class="flex gap-1.5 mb-2">
+            <select id="s3d-attach-kind" class="live-input flex-1" style="padding:5px 6px;" aria-label="Choose shape to attach">
+              ${Object.entries(SOLID3D_DEFS).map(([k, v]) => `<option value="${k}">${escapeHtml(v.name)}</option>`).join('')}
+            </select>
+            <button type="button" id="s3d-btn-attach" class="live-primary-btn" style="width:auto; padding:6px 10px;">+ Add</button>
+          </div>
+          <button type="button" id="s3d-btn-unmerge" class="live-secondary-btn" style="width:100%;">Unmerge into separate shapes</button>
+        `;
+      }
+
+      panel.innerHTML = bodyHtml;
+
+      document.getElementById('s3d-insp-close').onclick = () => {
+        panel.dataset.hiddenByUser = sel.id;
+        panel.classList.add('hidden');
+      };
+      const titleEl = document.getElementById('s3d-insp-title');
+      titleEl.oninput = e => {
+        sel.title = e.target.value;
+        if (typeof streamLiveItems === 'function') streamLiveItems([sel]);
+        requestRender(); scheduleSave();
+      };
+      titleEl.onchange = () => pushHistory();
+      document.getElementById('s3d-insp-unit').onchange = e => {
+        sel.unit = e.target.value;
+        pushHistory(); requestRender(); renderSolid3DInspector();
+      };
+      panel.querySelectorAll('[data-s3d-flag]').forEach(b => b.onclick = () => {
+        const k = b.dataset.s3dFlag;
+        const cur = (k === 'exactPi') ? !!sel[k] : sel[k] !== false;
+        sel[k] = !cur;
+        autoSizeSolid3D(sel);
+        pushHistory(); updatePropsBar(); renderSolid3DInspector(); requestRender();
+      });
+      panel.querySelectorAll('[data-s3d-dim]').forEach(inp => {
+        inp.oninput = () => {
+          const val = parseFloat(inp.value);
+          if (val > 0) {
+            sel.dims[inp.dataset.s3dDim] = val;
+            autoSizeSolid3D(sel);
+            if (typeof streamLiveItems === 'function') streamLiveItems([sel]);
+            requestRender(); scheduleSave();
+          }
+        };
+        inp.onchange = () => {
+          const val = parseFloat(inp.value);
+          if (val > 0) pushHistory();
+        };
+      });
+      const flipBtn = document.getElementById('s3d-insp-flip');
+      if (flipBtn) flipBtn.onclick = () => { sel.flip = !sel.flip; pushHistory(); renderSolid3DInspector(); requestRender(); };
+      const attachBtn = document.getElementById('s3d-btn-attach');
+      if (attachBtn) attachBtn.onclick = () => {
+        const k = document.getElementById('s3d-attach-kind').value;
+        delete panel.dataset.hiddenByUser;
+        attachPartToSolid3D(sel, k);
+      };
+      const chkContact = document.getElementById('s3d-chk-contact');
+      if (chkContact) chkContact.onchange = e => { sel.subtractContact = e.target.checked; autoSizeSolid3D(sel); pushHistory(); requestRender(); };
+      panel.querySelectorAll('[data-part-op]').forEach(b => b.onclick = () => {
+        const p = sel.parts[+b.dataset.partOp];
+        p.op = p.op === 'hollow' ? 'add' : 'hollow';
+        autoSizeSolid3D(sel); pushHistory(); renderSolid3DInspector(); requestRender();
+      });
+      panel.querySelectorAll('[data-part-flip]').forEach(b => b.onclick = () => {
+        const p = sel.parts[+b.dataset.partFlip];
+        p.flip = !p.flip;
+        pushHistory(); requestRender();
+      });
+      panel.querySelectorAll('[data-part-del]').forEach(b => b.onclick = () => {
+        sel.parts.splice(+b.dataset.partDel, 1);
+        autoSizeSolid3D(sel); pushHistory(); renderSolid3DInspector(); requestRender();
+      });
+      panel.querySelectorAll('[data-part-dim]').forEach(inp => {
+        inp.oninput = () => {
+          const [idxStr, k] = inp.dataset.partDim.split(':');
+          const val = parseFloat(inp.value);
+          if (val > 0 && sel.parts[+idxStr]) {
+            sel.parts[+idxStr].dims[k] = val;
+            autoSizeSolid3D(sel);
+            if (typeof streamLiveItems === 'function') streamLiveItems([sel]);
+            requestRender(); scheduleSave();
+          }
+        };
+        inp.onchange = () => {
+          const val = parseFloat(inp.value);
+          if (val > 0) pushHistory();
+        };
+      });
+      const unmergeBtn = document.getElementById('s3d-btn-unmerge');
+      if (unmergeBtn) unmergeBtn.onclick = () => unmergeSolid3D(sel);
+    }
+
     // Object Bounds & Anchors
     function getItemBounds(it) {
       if (it.type === 'stroke') {
@@ -1410,7 +2789,7 @@
     function getAllAnchors() {
       const out = [];
       for (const it of state.items) {
-        if (it.type === 'sticky' || it.type === 'shape' || it.type === 'checklist' || it.type === 'image') {
+        if (it.type === 'sticky' || it.type === 'shape' || it.type === 'checklist' || it.type === 'image' || it.type === 'solid3d' || it.type === 'solid3d_group') {
           if (it.shape === 'line') continue;
           for (const side of ['top', 'right', 'bottom', 'left']) {
             const p = getAnchorPoint(it, side);
@@ -2114,6 +3493,12 @@
           c.fillText('Loading image…', it.w / 2, it.h / 2);
         }
         c.restore();
+      } else if (it.type === 'solid3d' || it.type === 'solid3d_group') {
+        const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+        c.translate(cx, cy);
+        c.rotate(it.rot || 0);
+        c.translate(-it.w / 2, -it.h / 2);
+        drawSolid3DItem(c, it);
       }
 
       c.restore();
@@ -2676,14 +4061,40 @@
       canvas.style.cursor = c;
     }
 
+    const activePointers = new Map();
+    let pinchState = null;
+
+    function getLocalBoxCoords(it, wx, wy) {
+      const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+      const loc = invRotatePt(wx - cx, wy - cy, it.rot || 0);
+      return { wx: cx + loc.lx, wy: cy + loc.ly };
+    }
+
     function onPointerDown(e) {
       closeAllPopovers();
       if (e.target !== canvas) return;
       commitEditor();
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+      // Two-finger pinch-to-zoom & pan on touchscreens
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+        if (dragMode === 'draw' && dragCtx && dragCtx.stroke && dragCtx.stroke.points.length <= 2) {
+          state.items = state.items.filter(x => x.id !== dragCtx.stroke.id);
+        }
+        dragMode = 'pinch';
+        dragCtx = null;
+        snapHint = null;
+        pinchState = { dist: Math.max(10, d), mx, my, zoom: state.camera.zoom, cx: state.camera.x, cy: state.camera.y };
+        return;
+      }
+
       updatePointer(e);
       pointer.down = true;
       pointer.button = e.button;
-      canvas.setPointerCapture(e.pointerId);
 
       // Pan via middle mouse, spacebar, or hand tool
       if (e.button === 1 || spaceHeld || activeTool === 'hand') {
@@ -2724,6 +4135,7 @@
           updateGeoBadge();
           requestRender();
           scheduleSave();
+          if (typeof broadcastGeoTools === 'function') broadcastGeoTools();
           return;
         }
         if (geoHit.kind === 'move') {
@@ -2892,15 +4304,16 @@
       if (hit) {
         // Checklist direct checkbox / remove / add-item click!
         if (hit.type === 'checklist' && selectedIds.size <= 1) {
+          const lp = getLocalBoxCoords(hit, pointer.wx, pointer.wy);
           const lay = getChecklistLayout(hit);
           for (const r of lay.rows) {
-            if (pointer.wx >= r.cbX - 4 && pointer.wx <= r.cbX + r.cbS + 4 && pointer.wy >= r.cbY - 4 && pointer.wy <= r.cbY + r.cbS + 4) {
+            if (lp.wx >= r.cbX - 4 && lp.wx <= r.cbX + r.cbS + 4 && lp.wy >= r.cbY - 4 && lp.wy <= r.cbY + r.cbS + 4) {
               hit.entries[r.idx].done = !hit.entries[r.idx].done;
               pushHistory();
               requestRender();
               return;
             }
-            if (pointer.wx >= hit.x + hit.w - 28 && pointer.wx <= hit.x + hit.w && pointer.wy >= r.y && pointer.wy <= r.y + r.h) {
+            if (lp.wx >= hit.x + hit.w - 28 && lp.wx <= hit.x + hit.w && lp.wy >= r.y && lp.wy <= r.y + r.h) {
               hit.entries.splice(r.idx, 1);
               autoSizeChecklist(hit);
               pushHistory();
@@ -2908,7 +4321,7 @@
               return;
             }
           }
-          if (pointer.wy >= lay.addBtnY && pointer.wy <= lay.addBtnY + 26 && pointer.wx >= hit.x + 10 && pointer.wx <= hit.x + 120) {
+          if (lp.wy >= lay.addBtnY && lp.wy <= lay.addBtnY + 26 && lp.wx >= hit.x + 10 && lp.wx <= hit.x + 120) {
             openEditor({ itemId: hit.id, field: 'add' });
             return;
           }
@@ -2946,6 +4359,24 @@
     }
 
     function onPointerMove(e) {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (dragMode === 'pinch' && activePointers.size >= 2 && pinchState) {
+        const pts = Array.from(activePointers.values());
+        const d = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+        const newZ = clamp(pinchState.zoom * (d / pinchState.dist), 0.2, 4.0);
+        const startWorldX = (pinchState.mx - viewW / 2) / pinchState.zoom + pinchState.cx;
+        const startWorldY = (pinchState.my - viewH / 2) / pinchState.zoom + pinchState.cy;
+        state.camera.zoom = newZ;
+        state.camera.x = startWorldX - (mx - viewW / 2) / newZ;
+        state.camera.y = startWorldY - (my - viewH / 2) / newZ;
+        updateZoomUI();
+        requestRender();
+        return;
+      }
+
       updatePointer(e);
       if (typeof streamLiveCursor === 'function') streamLiveCursor(pointer.wx, pointer.wy);
 
@@ -2954,9 +4385,10 @@
       if (!dragMode && activeTool === 'select') {
         const hit = hitTestItem(pointer.wx, pointer.wy);
         if (hit && hit.type === 'checklist') {
+          const lp = getLocalBoxCoords(hit, pointer.wx, pointer.wy);
           const lay = getChecklistLayout(hit);
           for (const r of lay.rows) {
-            if (pointer.wx >= hit.x + hit.w - 30 && pointer.wx <= hit.x + hit.w && pointer.wy >= r.y && pointer.wy <= r.y + r.h) {
+            if (lp.wx >= hit.x + hit.w - 30 && lp.wx <= hit.x + hit.w && lp.wy >= r.y && lp.wy <= r.y + r.h) {
               hoverChecklistRemove = { itemId: hit.id, idx: r.idx };
               break;
             }
@@ -3093,18 +4525,28 @@
 
       if (dragMode === 'resize') {
         const { it, corner, orig } = dragCtx;
-        const dx = pointer.wx - dragCtx.sw;
-        const dy = pointer.wy - dragCtx.sy;
-        let nx = orig.x, ny = orig.y, nw = orig.w, nh = orig.h;
-        if (corner.includes('e')) nw = Math.max(30, orig.w + dx);
-        if (corner.includes('s')) nh = Math.max(24, orig.h + dy);
-        if (corner.includes('w')) { nw = Math.max(30, orig.w - dx); nx = orig.x + (orig.w - nw); }
-        if (corner.includes('n')) { nh = Math.max(24, orig.h - dy); ny = orig.y + (orig.h - nh); }
+        const rot = it.rot || 0;
+        const rawDx = pointer.wx - dragCtx.sw;
+        const rawDy = pointer.wy - dragCtx.sy;
+        const locD = rot ? invRotatePt(rawDx, rawDy, rot) : { lx: rawDx, ly: rawDy };
+        const dx = locD.lx, dy = locD.ly;
+        let nw = orig.w, nh = orig.h;
+        let lxOff = 0, lyOff = 0;
+        if (corner.includes('e')) { nw = Math.max(30, orig.w + dx); lxOff = (nw - orig.w) / 2; }
+        if (corner.includes('w')) { nw = Math.max(30, orig.w - dx); lxOff = -(nw - orig.w) / 2; }
+        if (corner.includes('s')) { nh = Math.max(24, orig.h + dy); lyOff = (nh - orig.h) / 2; }
+        if (corner.includes('n')) { nh = Math.max(24, orig.h - dy); lyOff = -(nh - orig.h) / 2; }
         if (it.type === 'image' && !e.shiftKey) {
           const ratio = orig.w / Math.max(1, orig.h);
-          nh = nw / ratio;
+          const nextNh = nw / ratio;
+          lyOff = corner.includes('n') ? -(nextNh - orig.h) / 2 : (nextNh - orig.h) / 2;
+          nh = nextNh;
         }
-        it.x = nx; it.y = ny; it.w = nw; it.h = nh;
+        const origCx = orig.x + orig.w / 2, origCy = orig.y + orig.h / 2;
+        const worldOff = rot ? rotatePt(lxOff, lyOff, rot) : { x: lxOff, y: lyOff };
+        const newCx = origCx + worldOff.x, newCy = origCy + worldOff.y;
+        it.w = nw; it.h = nh;
+        it.x = newCx - nw / 2; it.y = newCy - nh / 2;
         syncConnectedArrows();
         requestRender();
         return;
@@ -3205,6 +4647,15 @@
     }
 
     function onPointerUp(e) {
+      if (e) activePointers.delete(e.pointerId);
+      if (dragMode === 'pinch') {
+        if (activePointers.size < 2) {
+          dragMode = null;
+          pinchState = null;
+          scheduleSave();
+        }
+        return;
+      }
       if (!dragMode) return;
       const mode = dragMode;
       dragMode = null;
@@ -3212,6 +4663,9 @@
       snapHint = null;
 
       if (mode === 'draw' || mode === 'arrow' || mode === 'arrow-start' || mode === 'arrow-end') {
+        if (mode === 'draw' && dragCtx && dragCtx.stroke && typeof live !== 'undefined' && live.strokeQueue) {
+          live.strokeQueue.delete(dragCtx.stroke.id);
+        }
         if (mode === 'arrow' && dragCtx.it && dist(dragCtx.it.x1, dragCtx.it.y1, dragCtx.it.x2, dragCtx.it.y2) < 12) {
           state.items = state.items.filter(x => x.id !== dragCtx.it.id);
           selectedIds.clear();
@@ -3265,18 +4719,26 @@
         selectedIds = new Set([hit.id]);
         openEditor({ itemId: hit.id });
       } else if (hit.type === 'checklist') {
+        const lp = getLocalBoxCoords(hit, pointer.wx, pointer.wy);
         const lay = getChecklistLayout(hit);
-        if (pointer.wy < hit.y + lay.headerH) {
+        if (lp.wy < hit.y + lay.headerH) {
           openEditor({ itemId: hit.id, field: 'title' });
         } else {
           for (const r of lay.rows) {
-            if (pointer.wy >= r.y && pointer.wy <= r.y + r.h) {
+            if (lp.wy >= r.y && lp.wy <= r.y + r.h) {
               openEditor({ itemId: hit.id, field: 'entry', entryIdx: r.idx });
               return;
             }
           }
           openEditor({ itemId: hit.id, field: 'add' });
         }
+      } else if (hit.type === 'solid3d' || hit.type === 'solid3d_group') {
+        selectedIds = new Set([hit.id]);
+        const panel = document.getElementById('solid3d-inspector');
+        if (panel) delete panel.dataset.hiddenByUser;
+        updatePropsBar();
+        renderSolid3DInspector();
+        requestRender();
       }
     }
 
@@ -3303,12 +4765,20 @@
       }
     }
 
-    // Wheel Zoom & Pan
+    // Wheel Zoom & Pan (pinch/Ctrl or coarse mouse wheel zooms; trackpad two-finger scroll pans)
     function onWheel(e) {
       e.preventDefault();
-      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) >= 0) {
+      const isPinch = e.ctrlKey || e.metaKey;
+      const isCoarseMouseWheel = !e.deltaX && e.deltaMode === 0 && Math.abs(e.deltaY) >= 40;
+      if (isPinch || isCoarseMouseWheel) {
         const factor = e.deltaY < 0 ? 1.1 : 0.91;
         zoomAt(e.clientX, e.clientY, state.camera.zoom * factor);
+      } else {
+        const z = state.camera.zoom;
+        state.camera.x += e.deltaX / z;
+        state.camera.y += e.deltaY / z;
+        requestRender();
+        scheduleSave();
       }
     }
 
@@ -3324,30 +4794,53 @@
       scheduleSave();
     }
 
-    // Image Insertion (Upload, Drop, Paste)
+    // Image Insertion (Upload, Drop, Paste) with automatic compression for large images
     function addImageFile(file, wx, wy) {
       const reader = new FileReader();
       reader.onload = () => {
-        const src = reader.result;
+        const rawSrc = reader.result;
         const img = new Image();
         img.onload = () => {
-          const maxDim = 340;
-          let w = img.naturalWidth || 260;
-          let h = img.naturalHeight || 200;
-          const sc = Math.min(1, maxDim / Math.max(w, h));
-          w *= sc; h *= sc;
-          const cx = wx !== undefined ? wx : state.camera.x;
-          const cy = wy !== undefined ? wy : state.camera.y;
-          const it = { id: uid('im'), type: 'image', x: cx - w / 2, y: cy - h / 2, w, h, rot: 0, src };
-          imageCache.set(it.id, img);
-          state.items.push(it);
-          selectedIds = new Set([it.id]);
-          pushHistory();
-          setTool('select');
-          requestRender();
-          showToast('Image added');
+          let src = rawSrc;
+          const nw = img.naturalWidth || 260;
+          const nh = img.naturalHeight || 200;
+          const maxEncode = 1100;
+          if (src.length > 220000 || Math.max(nw, nh) > maxEncode) {
+            try {
+              const encScale = Math.min(1, maxEncode / Math.max(nw, nh));
+              const off = document.createElement('canvas');
+              off.width = Math.max(1, Math.round(nw * encScale));
+              off.height = Math.max(1, Math.round(nh * encScale));
+              const oc = off.getContext('2d');
+              oc.drawImage(img, 0, 0, off.width, off.height);
+              const compressed = file.type === 'image/png' && src.length < 450000
+                ? off.toDataURL('image/png')
+                : off.toDataURL('image/jpeg', 0.82);
+              if (compressed && compressed.length < src.length) src = compressed;
+            } catch (err) {}
+          }
+          const finalImg = src === rawSrc ? img : new Image();
+          const finalize = (loadedImg) => {
+            const maxDim = 340;
+            let w = loadedImg.naturalWidth || nw;
+            let h = loadedImg.naturalHeight || nh;
+            const sc = Math.min(1, maxDim / Math.max(w, h));
+            w *= sc; h *= sc;
+            const cx = wx !== undefined ? wx : state.camera.x;
+            const cy = wy !== undefined ? wy : state.camera.y;
+            const it = { id: uid('im'), type: 'image', x: cx - w / 2, y: cy - h / 2, w, h, rot: 0, src };
+            imageCache.set(it.id, loadedImg);
+            state.items.push(it);
+            selectedIds = new Set([it.id]);
+            pushHistory();
+            setTool('select');
+            requestRender();
+            showToast('Image added');
+          };
+          if (finalImg === img) finalize(img);
+          else { finalImg.onload = () => finalize(finalImg); finalImg.src = src; }
         };
-        img.src = src;
+        img.src = rawSrc;
       };
       reader.readAsDataURL(file);
     }
@@ -3358,6 +4851,8 @@
       document.getElementById('geo-popover').classList.add('hidden');
       document.getElementById('export-popover').classList.add('hidden');
       document.getElementById('live-popover').classList.add('hidden');
+      const s3p = document.getElementById('solid3d-popover');
+      if (s3p) s3p.classList.add('hidden');
     }
 
     function setTool(t) {
@@ -3388,6 +4883,8 @@
         document.getElementById('hud-arm-deg').addEventListener('input', ev => {
           g.armDeg = clamp(Number(ev.target.value) || 0, 0, 180);
           requestRender();
+          scheduleSave();
+          if (typeof streamLiveGeo === 'function') streamLiveGeo();
         });
         document.getElementById('hud-stamp-angle').addEventListener('click', () => stampProtractorAngle(g));
         document.getElementById('hud-geo-remove').addEventListener('click', () => toggleGeoTool(g.type));
@@ -3406,7 +4903,10 @@
           <button id="hud-ruler-reset" class="seg-btn !py-1 !px-2">Level 0°</button>
           <button id="hud-geo-remove" class="seg-btn !py-1 !px-2" style="color:#dc2626;">Remove</button>
         `;
-        document.getElementById('hud-ruler-reset').addEventListener('click', () => { g.angle = 0; requestRender(); scheduleSave(); });
+        document.getElementById('hud-ruler-reset').addEventListener('click', () => {
+          g.angle = 0; requestRender(); scheduleSave();
+          if (typeof broadcastGeoTools === 'function') broadcastGeoTools();
+        });
         document.getElementById('hud-geo-remove').addEventListener('click', () => toggleGeoTool(g.type));
       } else {
         const label = g.type === 'set45' ? 'Set Square 45°' : 'Set Square 30°/60°';
@@ -3415,52 +4915,80 @@
           <button id="hud-sq-reset" class="seg-btn !py-1 !px-2">Level 0°</button>
           <button id="hud-geo-remove" class="seg-btn !py-1 !px-2" style="color:#dc2626;">Remove</button>
         `;
-        document.getElementById('hud-sq-reset').addEventListener('click', () => { g.angle = 0; requestRender(); scheduleSave(); });
+        document.getElementById('hud-sq-reset').addEventListener('click', () => {
+          g.angle = 0; requestRender(); scheduleSave();
+          if (typeof broadcastGeoTools === 'function') broadcastGeoTools();
+        });
         document.getElementById('hud-geo-remove').addEventListener('click', () => toggleGeoTool(g.type));
       }
+    }
+
+    function colorName(hex) {
+      const names = {
+        '#1e293b': 'Slate Black', '#2563eb': 'Blue', '#dc2626': 'Red', '#059669': 'Green',
+        '#d97706': 'Amber', '#7c3aed': 'Purple', '#ec4899': 'Pink', '#0891b2': 'Cyan',
+        '#fde047': 'Yellow', '#86efac': 'Mint', '#7dd3fc': 'Sky Blue', '#fda4af': 'Rose',
+        '#d8b4fe': 'Lavender', '#fdba74': 'Peach', '#e2e8f0': 'Off-White', '#cbd5e1': 'Light Slate',
+        '#e11d48': 'Crimson', '#f1f5f9': 'White',
+      };
+      return names[String(hex).toLowerCase()] || hex;
     }
 
     function updatePropsBar() {
       let html = '';
       const sel = selectedIds.size === 1 ? state.items.find(x => selectedIds.has(x.id)) : null;
+      const stickyNames = ['Lemon', 'Peach', 'Coral', 'Mint', 'Sky', 'Lavender'];
 
       if (activeTool === 'pen') {
-        html = PEN_COLORS.map(c => `<button class="swatch ${toolOpts.penColor === c ? 'selected' : ''}" data-pcol="${c}" style="background:${c};"></button>`).join('') +
-          `<div class="divider-v"></div>` +
-          [2, 4, 7, 12].map(w => `<button class="seg-btn ${toolOpts.penWidth === w ? 'active' : ''}" data-pw="${w}"><span class="rounded-full bg-current block" style="width:${Math.min(14, w + 3)}px;height:${Math.min(14, w + 3)}px;"></span></button>`).join('');
+        html = PEN_COLORS.map(c => `<button class="swatch ${toolOpts.penColor === c ? 'selected' : ''}" data-pcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Pen color ${colorName(c)}" aria-pressed="${toolOpts.penColor === c}"></button>`).join('') +
+          `<div class="divider-v" aria-hidden="true"></div>` +
+          [2, 4, 7, 12].map(w => `<button class="seg-btn ${toolOpts.penWidth === w ? 'active' : ''}" data-pw="${w}" title="Stroke width ${w}px" aria-label="Stroke width ${w}px" aria-pressed="${toolOpts.penWidth === w}"><span class="rounded-full bg-current block" style="width:${Math.min(14, w + 3)}px;height:${Math.min(14, w + 3)}px;" aria-hidden="true"></span></button>`).join('');
       } else if (activeTool === 'highlighter') {
-        html = HILIGHT_COLORS.map(c => `<button class="swatch ${toolOpts.hiColor === c ? 'selected' : ''}" data-hcol="${c}" style="background:${c};"></button>`).join('') +
-          `<div class="divider-v"></div>` +
-          [14, 22, 34].map(w => `<button class="seg-btn ${toolOpts.hiWidth === w ? 'active' : ''}" data-hw="${w}">${w === 14 ? 'S' : w === 22 ? 'M' : 'L'}</button>`).join('');
+        html = HILIGHT_COLORS.map(c => `<button class="swatch ${toolOpts.hiColor === c ? 'selected' : ''}" data-hcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Highlighter color ${colorName(c)}" aria-pressed="${toolOpts.hiColor === c}"></button>`).join('') +
+          `<div class="divider-v" aria-hidden="true"></div>` +
+          [14, 22, 34].map(w => { const lbl = w === 14 ? 'S' : w === 22 ? 'M' : 'L'; return `<button class="seg-btn ${toolOpts.hiWidth === w ? 'active' : ''}" data-hw="${w}" title="Highlighter size ${lbl} (${w}px)" aria-label="Highlighter size ${lbl}" aria-pressed="${toolOpts.hiWidth === w}">${lbl}</button>`; }).join('');
       } else if (activeTool === 'sticky') {
-        html = STICKY_COLORS.map((s, i) => `<button class="swatch ${toolOpts.stickyColorIdx === i ? 'selected' : ''}" data-scol="${i}" style="background:${s.bg}; border-color:${s.border};"></button>`).join('');
+        html = STICKY_COLORS.map((s, i) => `<button class="swatch ${toolOpts.stickyColorIdx === i ? 'selected' : ''}" data-scol="${i}" style="background:${s.bg}; border-color:${s.border};" title="${stickyNames[i] || 'Note color'}" aria-label="Sticky note color ${stickyNames[i] || i + 1}" aria-pressed="${toolOpts.stickyColorIdx === i}"></button>`).join('');
       } else if (activeTool === 'shape') {
-        html = SHAPE_TYPES.map(s => `<button class="seg-btn ${toolOpts.shapeType === s.id ? 'active' : ''}" data-sht="${s.id}">${s.label}</button>`).join('') +
-          `<div class="divider-v"></div>` +
-          PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${toolOpts.shapeStroke === c ? 'selected' : ''}" data-shcol="${c}" style="background:${c};"></button>`).join('') +
-          `<button class="seg-btn ${toolOpts.shapeDash ? 'active' : ''}" id="btn-toggle-dash">Dash</button>`;
+        html = SHAPE_TYPES.map(s => `<button class="seg-btn ${toolOpts.shapeType === s.id ? 'active' : ''}" data-sht="${s.id}" aria-pressed="${toolOpts.shapeType === s.id}">${s.label}</button>`).join('') +
+          `<div class="divider-v" aria-hidden="true"></div>` +
+          PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${toolOpts.shapeStroke === c ? 'selected' : ''}" data-shcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Shape color ${colorName(c)}" aria-pressed="${toolOpts.shapeStroke === c}"></button>`).join('') +
+          `<button class="seg-btn ${toolOpts.shapeDash ? 'active' : ''}" id="btn-toggle-dash" aria-pressed="${toolOpts.shapeDash}">Dash</button>`;
       } else if (activeTool === 'arrow') {
-        html = PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${toolOpts.arrowColor === c ? 'selected' : ''}" data-arcol="${c}" style="background:${c};"></button>`).join('') +
-          `<div class="divider-v"></div>` +
-          `<button class="seg-btn ${!toolOpts.arrowCurved ? 'active' : ''}" data-arcurve="0">Straight</button>` +
-          `<button class="seg-btn ${toolOpts.arrowCurved ? 'active' : ''}" data-arcurve="1">Curved</button>`;
+        html = PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${toolOpts.arrowColor === c ? 'selected' : ''}" data-arcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Arrow color ${colorName(c)}" aria-pressed="${toolOpts.arrowColor === c}"></button>`).join('') +
+          `<div class="divider-v" aria-hidden="true"></div>` +
+          `<button class="seg-btn ${!toolOpts.arrowCurved ? 'active' : ''}" data-arcurve="0" aria-pressed="${!toolOpts.arrowCurved}">Straight</button>` +
+          `<button class="seg-btn ${toolOpts.arrowCurved ? 'active' : ''}" data-arcurve="1" aria-pressed="${toolOpts.arrowCurved}">Curved</button>`;
       } else if (activeTool === 'text') {
-        html = PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${toolOpts.textColor === c ? 'selected' : ''}" data-txcol="${c}" style="background:${c};"></button>`).join('') +
-          `<div class="divider-v"></div>` +
-          [14, 20, 28, 38].map(sz => `<button class="seg-btn ${toolOpts.textSize === sz ? 'active' : ''}" data-txsz="${sz}">${sz}px</button>`).join('');
+        html = PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${toolOpts.textColor === c ? 'selected' : ''}" data-txcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Text color ${colorName(c)}" aria-pressed="${toolOpts.textColor === c}"></button>`).join('') +
+          `<div class="divider-v" aria-hidden="true"></div>` +
+          [14, 20, 28, 38].map(sz => `<button class="seg-btn ${toolOpts.textSize === sz ? 'active' : ''}" data-txsz="${sz}" aria-pressed="${toolOpts.textSize === sz}">${sz}px</button>`).join('');
       } else if (sel) {
         if (sel.type === 'sticky') {
-          html += STICKY_COLORS.map((s, i) => `<button class="swatch ${sel.bg === s.bg ? 'selected' : ''}" data-sel-scol="${i}" style="background:${s.bg}; border-color:${s.border};"></button>`).join('') + `<div class="divider-v"></div>`;
+          html += STICKY_COLORS.map((s, i) => `<button class="swatch ${sel.bg === s.bg ? 'selected' : ''}" data-sel-scol="${i}" style="background:${s.bg}; border-color:${s.border};" title="${stickyNames[i] || 'Note color'}" aria-label="Sticky note color ${stickyNames[i] || i + 1}" aria-pressed="${sel.bg === s.bg}"></button>`).join('') + `<div class="divider-v" aria-hidden="true"></div>`;
         } else if (sel.type === 'shape') {
-          html += PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${sel.stroke === c ? 'selected' : ''}" data-sel-shcol="${c}" style="background:${c};"></button>`).join('') +
-            `<button class="seg-btn ${sel.dash ? 'active' : ''}" id="btn-sel-dash">Dash</button><div class="divider-v"></div>`;
+          html += PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${sel.stroke === c ? 'selected' : ''}" data-sel-shcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Shape color ${colorName(c)}" aria-pressed="${sel.stroke === c}"></button>`).join('') +
+            `<button class="seg-btn ${sel.dash ? 'active' : ''}" id="btn-sel-dash" aria-pressed="${!!sel.dash}">Dash</button><div class="divider-v" aria-hidden="true"></div>`;
         } else if (sel.type === 'checklist') {
-          html += ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed'].map(c => `<button class="swatch ${sel.accent === c ? 'selected' : ''}" data-sel-acc="${c}" style="background:${c};"></button>`).join('') + `<div class="divider-v"></div>`;
+          html += ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed'].map(c => `<button class="swatch ${sel.accent === c ? 'selected' : ''}" data-sel-acc="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Checklist accent ${colorName(c)}" aria-pressed="${sel.accent === c}"></button>`).join('') + `<div class="divider-v" aria-hidden="true"></div>`;
         } else if (sel.type === 'text') {
-          html += PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${sel.color === c ? 'selected' : ''}" data-sel-txcol="${c}" style="background:${c};"></button>`).join('') +
-            `<button class="seg-btn ${sel.bold ? 'active' : ''}" id="btn-sel-bold"><strong>B</strong></button><div class="divider-v"></div>`;
+          html += PEN_COLORS.slice(0, 6).map(c => `<button class="swatch ${sel.color === c ? 'selected' : ''}" data-sel-txcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="Text color ${colorName(c)}" aria-pressed="${sel.color === c}"></button>`).join('') +
+            `<button class="seg-btn ${sel.bold ? 'active' : ''}" id="btn-sel-bold" aria-label="Bold text" aria-pressed="${!!sel.bold}"><strong>B</strong></button><div class="divider-v" aria-hidden="true"></div>`;
         } else if (sel.type === 'arrow') {
-          html += `<button class="seg-btn ${!sel.curved ? 'active' : ''}" data-sel-curve="0">Straight</button><button class="seg-btn ${sel.curved ? 'active' : ''}" data-sel-curve="1">Curved</button><div class="divider-v"></div>`;
+          html += `<button class="seg-btn ${!sel.curved ? 'active' : ''}" data-sel-curve="0" aria-pressed="${!sel.curved}">Straight</button><button class="seg-btn ${sel.curved ? 'active' : ''}" data-sel-curve="1" aria-pressed="${!!sel.curved}">Curved</button><div class="divider-v" aria-hidden="true"></div>`;
+        } else if (sel.type === 'solid3d' || sel.type === 'solid3d_group') {
+          const isGrp = sel.type === 'solid3d_group';
+          const csaLbl = isGrp ? 'CSA/LSA' : (SOLID3D_DEFS[sel.kind]?.csaLabel || 'CSA');
+          html += `<button class="seg-btn active" id="btn-s3d-edit" title="Edit 3D dimensions &amp; metrics">Edit 3D</button>` +
+            `<div class="divider-v" aria-hidden="true"></div>` +
+            SOLID3D_COLORS.map(c => `<button class="swatch ${sel.color === c ? 'selected' : ''}" data-sel-3dcol="${c}" style="background:${c};" title="${colorName(c)}" aria-label="3D shape color ${colorName(c)}" aria-pressed="${sel.color === c}"></button>`).join('') +
+            `<div class="divider-v" aria-hidden="true"></div>` +
+            `<button class="seg-btn ${sel.showTSA !== false ? 'active' : ''}" data-sel-3dflag="showTSA" aria-pressed="${sel.showTSA !== false}">TSA</button>` +
+            `<button class="seg-btn ${sel.showCSA !== false ? 'active' : ''}" data-sel-3dflag="showCSA" aria-pressed="${sel.showCSA !== false}">${csaLbl}</button>` +
+            `<button class="seg-btn ${sel.showVol !== false ? 'active' : ''}" data-sel-3dflag="showVol" aria-pressed="${sel.showVol !== false}">Vol</button>` +
+            `<button class="seg-btn ${sel.exactPi ? 'active' : ''}" data-sel-3dflag="exactPi" title="Toggle exact π vs decimal" aria-pressed="${!!sel.exactPi}">π</button>` +
+            (isGrp ? `<button class="seg-btn" id="btn-sel-unmerge" title="Unmerge into separate 3D shapes">Unmerge</button>` : '') +
+            `<div class="divider-v" aria-hidden="true"></div>`;
         }
         html += `
           <button class="seg-btn" id="btn-sel-front" title="Bring to front">Front</button>
@@ -3469,12 +4997,14 @@
           <button class="seg-btn" id="btn-sel-del" style="color:#dc2626;" title="Delete">Delete</button>
         `;
       } else if (selectedIds.size > 1) {
-        html = `<span class="text-xs font-semibold px-1">${selectedIds.size} selected</span><div class="divider-v"></div>
-          <button class="seg-btn" id="btn-sel-dup">Duplicate</button>
+        const solidSelCount = state.items.filter(x => selectedIds.has(x.id) && (x.type === 'solid3d' || x.type === 'solid3d_group')).length;
+        html = `<span class="text-xs font-semibold px-1">${selectedIds.size} selected</span><div class="divider-v" aria-hidden="true"></div>` +
+          (solidSelCount >= 2 ? `<button class="seg-btn active" id="btn-sel-merge3d" style="background:#2563eb;color:#fff;" title="Merge selected 3D solids">Merge 3D (${solidSelCount})</button><div class="divider-v" aria-hidden="true"></div>` : '') +
+          `<button class="seg-btn" id="btn-sel-dup">Duplicate</button>
           <button class="seg-btn" id="btn-sel-del" style="color:#dc2626;">Delete</button>`;
       }
 
-      if (!html) { propsBar.classList.add('hidden'); return; }
+      if (!html) { propsBar.classList.add('hidden'); renderSolid3DInspector(); return; }
       propsBar.innerHTML = html;
       propsBar.classList.remove('hidden');
 
@@ -3513,6 +5043,23 @@
         propsBar.querySelectorAll('[data-sel-curve]').forEach(b => b.onclick = () => {
           sel.curved = b.dataset.selCurve === '1'; pushHistory(); updatePropsBar(); requestRender();
         });
+        propsBar.querySelectorAll('[data-sel-3dcol]').forEach(b => b.onclick = () => {
+          sel.color = b.dataset.sel3dcol; pushHistory(); updatePropsBar(); requestRender();
+        });
+        propsBar.querySelectorAll('[data-sel-3dflag]').forEach(b => b.onclick = () => {
+          const k = b.dataset.sel3dflag;
+          const cur = (k === 'exactPi') ? !!sel[k] : sel[k] !== false;
+          sel[k] = !cur;
+          autoSizeSolid3D(sel); pushHistory(); updatePropsBar(); requestRender();
+        });
+        const s3edit = document.getElementById('btn-s3d-edit');
+        if (s3edit) s3edit.onclick = () => {
+          const panel = document.getElementById('solid3d-inspector');
+          if (panel) delete panel.dataset.hiddenByUser;
+          renderSolid3DInspector();
+        };
+        const unm = document.getElementById('btn-sel-unmerge');
+        if (unm) unm.onclick = () => unmergeSolid3D(sel);
         const sb = document.getElementById('btn-sel-bold');
         if (sb) sb.onclick = () => { sel.bold = !sel.bold; measureTextBox(sel); pushHistory(); updatePropsBar(); requestRender(); };
         const sd = document.getElementById('btn-sel-dash');
@@ -3523,10 +5070,13 @@
         if (sk) sk.onclick = () => { state.items = state.items.filter(x => x.id !== sel.id); state.items.unshift(sel); pushHistory(); requestRender(); };
       }
 
+      const mergeBtn = document.getElementById('btn-sel-merge3d');
+      if (mergeBtn) mergeBtn.onclick = mergeSelectedSolids3D;
       const dup = document.getElementById('btn-sel-dup');
       if (dup) dup.onclick = duplicateSelected;
       const del = document.getElementById('btn-sel-del');
       if (del) del.onclick = deleteSelected;
+      renderSolid3DInspector();
     }
 
     function deleteSelected() {
@@ -3645,6 +5195,7 @@
     canvas.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('dblclick', onDoubleClick);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('resize', resizeCanvas);
@@ -3689,14 +5240,24 @@
       else if (k === 'e') setTool('eraser');
       else if (k === 'n') setTool('sticky');
       else if (k === 's') setTool('shape');
+      else if (k === 'd') {
+        const pop = document.getElementById('solid3d-popover');
+        const opening = pop.classList.contains('hidden');
+        closeAllPopovers();
+        if (opening) {
+          pop.classList.remove('hidden');
+          setTimeout(() => document.getElementById('s3d-search-input').focus(), 20);
+        }
+      }
       else if (k === 'a') setTool('arrow');
       else if (k === 't') setTool('text');
       else if (k === 'c') setTool('checklist');
       else if (k === 'i') fileInput.click();
       else if (k === 'g') {
-        document.getElementById('geo-popover').classList.toggle('hidden');
-        document.getElementById('bg-popover').classList.add('hidden');
-        document.getElementById('export-popover').classList.add('hidden');
+        const geoPop = document.getElementById('geo-popover');
+        const opening = geoPop.classList.contains('hidden');
+        closeAllPopovers();
+        if (opening) geoPop.classList.remove('hidden');
       }
     });
     window.addEventListener('keyup', e => {
@@ -3753,11 +5314,10 @@
     // Background popover
     document.getElementById('btn-bg-menu').addEventListener('click', e => {
       e.stopPropagation();
-      document.getElementById('bg-popover').classList.toggle('hidden');
-      document.getElementById('geo-popover').classList.add('hidden');
-      document.getElementById('export-popover').classList.add('hidden');
-      document.getElementById('live-popover').classList.add('hidden');
-      document.getElementById('live-popover').classList.add('hidden');
+      const pop = document.getElementById('bg-popover');
+      const opening = pop.classList.contains('hidden');
+      closeAllPopovers();
+      if (opening) pop.classList.remove('hidden');
     });
     document.querySelectorAll('.grid-opt').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3790,11 +5350,10 @@
     // Geometry Box popover
     document.getElementById('btn-geo-box').addEventListener('click', e => {
       e.stopPropagation();
-      document.getElementById('geo-popover').classList.toggle('hidden');
-      document.getElementById('bg-popover').classList.add('hidden');
-      document.getElementById('export-popover').classList.add('hidden');
-      document.getElementById('live-popover').classList.add('hidden');
-      document.getElementById('live-popover').classList.add('hidden');
+      const pop = document.getElementById('geo-popover');
+      const opening = pop.classList.contains('hidden');
+      closeAllPopovers();
+      if (opening) pop.classList.remove('hidden');
     });
     document.querySelectorAll('[data-geo]').forEach(btn => {
       btn.addEventListener('click', () => toggleGeoTool(btn.dataset.geo));
@@ -3811,10 +5370,10 @@
     // Export popover
     document.getElementById('btn-export-menu').addEventListener('click', e => {
       e.stopPropagation();
-      document.getElementById('export-popover').classList.toggle('hidden');
-      document.getElementById('bg-popover').classList.add('hidden');
-      document.getElementById('geo-popover').classList.add('hidden');
-      document.getElementById('live-popover').classList.add('hidden');
+      const pop = document.getElementById('export-popover');
+      const opening = pop.classList.contains('hidden');
+      closeAllPopovers();
+      if (opening) pop.classList.remove('hidden');
     });
     document.getElementById('btn-export-png').addEventListener('click', () => { closeAllPopovers(); exportPNG(true); });
     document.getElementById('btn-export-png-clean').addEventListener('click', () => { closeAllPopovers(); exportPNG(false); });
@@ -3840,9 +5399,76 @@
 
     // Close popovers on outside click
     document.addEventListener('click', e => {
-      if (!e.target.closest('.popover') && !e.target.closest('#btn-bg-menu') && !e.target.closest('#btn-geo-box') && !e.target.closest('#btn-export-menu') && !e.target.closest('#btn-live-menu')) {
+      if (!e.target.closest('.popover') && !e.target.closest('#btn-bg-menu') && !e.target.closest('#btn-geo-box') && !e.target.closest('#btn-export-menu') && !e.target.closest('#btn-live-menu') && !e.target.closest('#btn-solid3d')) {
         closeAllPopovers();
       }
+    });
+
+    // Wire 3D Shapes Popover & Smart Search
+    const s3dPopover = document.getElementById('solid3d-popover');
+    const s3dSearchInput = document.getElementById('s3d-search-input');
+    const s3dParseHint = document.getElementById('s3d-parse-hint');
+
+    function placeSolid3DOnBoard(it) {
+      if (!it) return;
+      state.items.push(it);
+      selectedIds = new Set([it.id]);
+      const insp = document.getElementById('solid3d-inspector');
+      if (insp) delete insp.dataset.hiddenByUser;
+      s3dPopover.classList.add('hidden');
+      setTool('select');
+      selectedIds = new Set([it.id]);
+      updatePropsBar();
+      renderSolid3DInspector();
+      pushHistory();
+      requestRender();
+      showToast(`Added ${it.title}`);
+    }
+
+    document.getElementById('btn-solid3d').addEventListener('click', e => {
+      e.stopPropagation();
+      const opening = s3dPopover.classList.contains('hidden');
+      closeAllPopovers();
+      if (opening) {
+        s3dPopover.classList.remove('hidden');
+        setTimeout(() => s3dSearchInput.focus(), 20);
+      }
+    });
+    document.getElementById('btn-s3d-close').addEventListener('click', () => s3dPopover.classList.add('hidden'));
+
+    s3dSearchInput.addEventListener('input', () => {
+      const q = s3dSearchInput.value.trim();
+      if (!q) {
+        s3dParseHint.innerHTML = 'Shows <strong>TSA, CSA &amp; Vol.</strong> — or add <code>tsa</code>, <code>csa</code>, <code>vol</code>, <code>pi</code> to show only what you ask.';
+        return;
+      }
+      const preview = parseSolid3DPrompt(q);
+      if (!preview) {
+        s3dParseHint.innerHTML = '<span style="color:#dc2626;">Try: cube, cuboid, cylinder, cone, sphere, hemisphere, pyramid, prism, ice cream, rocket, capsule, house</span>';
+        return;
+      }
+      const info = getSolid3DCardLines(preview);
+      const summary = info.lines.map(l => `${l.key}: <strong>${l.val}</strong>`).join(' · ');
+      s3dParseHint.innerHTML = `<strong>${escapeHtml(preview.title)}</strong> &rarr; ${summary}`;
+    });
+
+    document.getElementById('s3d-search-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const it = parseSolid3DPrompt(s3dSearchInput.value);
+      if (!it) {
+        showToast('Enter a valid 3D shape name (e.g. cone r=5 h=12)');
+        return;
+      }
+      s3dSearchInput.value = '';
+      s3dParseHint.innerHTML = 'Shows <strong>TSA, CSA &amp; Vol.</strong> — or add <code>tsa</code>, <code>csa</code>, <code>vol</code>, <code>pi</code> to show only what you ask.';
+      placeSolid3DOnBoard(it);
+    });
+
+    document.querySelectorAll('[data-s3d]').forEach(btn => {
+      btn.addEventListener('click', () => placeSolid3DOnBoard(createSolid3D(btn.dataset.s3d)));
+    });
+    document.querySelectorAll('[data-s3d-preset]').forEach(btn => {
+      btn.addEventListener('click', () => placeSolid3DOnBoard(createSolid3DPreset(btn.dataset.s3dPreset)));
     });
 
 
@@ -3879,6 +5505,7 @@
       lastSyncedOrder: [],
       pendingChunks: new Map(), // msgId -> { parts: [], got: 0, total }
       pingTimer: null,
+      connectTimer: null,
       lastCursorSent: 0,
       lastStrokeSent: 0,
       lastItemsSent: 0,
@@ -4268,10 +5895,18 @@
     function wireLiveConnection(conn) {
       live.conn = conn;
       conn.on('open', () => {
+        clearTimeout(live.connectTimer);
+        live.connectTimer = null;
+        showLiveError('');
         live.status = 'connected';
         live.latencyMs = null;
         snapshotSyncBaseline();
         updateLiveUI();
+        const u = new URL(location.href);
+        if (live.roomCode) {
+          u.searchParams.set('room', live.roomCode);
+          safeReplaceUrl(u.toString());
+        }
         sendRaw({ type: 'hello', name: live.myName, color: live.myColor });
         if (live.role === 'host') {
           sendRaw({
@@ -4293,6 +5928,9 @@
       conn.on('data', handleIncomingEnvelope);
 
       conn.on('close', () => {
+        const wasConnecting = live.status === 'connecting';
+        clearTimeout(live.connectTimer);
+        live.connectTimer = null;
         clearInterval(live.pingTimer);
         live.conn = null;
         live.remoteCursor = null;
@@ -4301,15 +5939,29 @@
           live.status = 'waiting';
           showToast('Friend disconnected — waiting in room');
         } else {
-          leaveLiveRoom(true);
-          showToast('Host closed the live room');
+          const prevCode = live.roomCode;
+          leaveLiveRoom(true, true);
+          if (prevCode) {
+            liveJoinInput.value = prevCode;
+            if (wasConnecting) {
+              showLiveError(`Could not reach room ${prevCode}. The host may be offline or the room closed — click Join to retry.`);
+              showToast(`Room ${prevCode} unreachable`);
+            } else {
+              showLiveError(`Disconnected from room ${prevCode}. Click Join to reconnect.`);
+              showToast('Host closed the live room');
+            }
+            document.getElementById('live-popover').classList.remove('hidden');
+          }
         }
         updateLiveUI();
         requestRender();
       });
 
       conn.on('error', () => {
+        clearTimeout(live.connectTimer);
+        live.connectTimer = null;
         showLiveError('Connection lost. Try rejoining the room.');
+        document.getElementById('live-popover').classList.remove('hidden');
       });
     }
 
@@ -4342,13 +5994,23 @@
       const peer = new Peer(LIVE_PREFIX + live.roomCode, PEER_CONFIG);
       live.peer = peer;
 
+      clearTimeout(live.connectTimer);
+      live.connectTimer = setTimeout(() => {
+        if (live.status === 'connecting') {
+          showLiveError('Timed out starting live room. Check your connection & try again.');
+          leaveLiveRoom(true);
+        }
+      }, 12000);
+
       peer.on('open', () => {
+        clearTimeout(live.connectTimer);
+        live.connectTimer = null;
         live.status = 'waiting';
         snapshotSyncBaseline();
         updateLiveUI();
         const u = new URL(location.href);
         u.searchParams.set('room', live.roomCode);
-        window.history.replaceState(null, '', u.toString());
+        safeReplaceUrl(u.toString());
         showToast(`Room ${live.roomCode} ready — share link with a friend!`);
       });
 
@@ -4361,6 +6023,8 @@
       });
 
       peer.on('error', err => {
+        clearTimeout(live.connectTimer);
+        live.connectTimer = null;
         if (err && err.type === 'unavailable-id') {
           createLiveRoom();
           return;
@@ -4375,10 +6039,15 @@
       const code = extractRoomCode(codeRaw);
       if (!code || code.length < 4) {
         showLiveError('Enter a valid room code or invite link.');
+        document.getElementById('live-popover').classList.remove('hidden');
         return;
       }
-      if (!ensurePeerReady()) return;
-      leaveLiveRoom(true);
+      liveJoinInput.value = code;
+      if (!ensurePeerReady()) {
+        document.getElementById('live-popover').classList.remove('hidden');
+        return;
+      }
+      leaveLiveRoom(true, true);
       saveLiveName();
       live.myColor = '#10b981';
       live.role = 'guest';
@@ -4389,22 +6058,38 @@
       const peer = new Peer(undefined, PEER_CONFIG);
       live.peer = peer;
 
+      clearTimeout(live.connectTimer);
+      live.connectTimer = setTimeout(() => {
+        if (live.status === 'connecting') {
+          showLiveError(`Could not reach room ${code}. The host may be offline or the room closed — click Join to retry.`);
+          leaveLiveRoom(true, true);
+          liveJoinInput.value = code;
+          document.getElementById('live-popover').classList.remove('hidden');
+        }
+      }, 12000);
+
       peer.on('open', () => {
         const conn = peer.connect(LIVE_PREFIX + code, { reliable: true });
         wireLiveConnection(conn);
       });
 
       peer.on('error', err => {
+        clearTimeout(live.connectTimer);
+        live.connectTimer = null;
         if (err && err.type === 'peer-unavailable') {
-          showLiveError(`Room ${code} was not found or host is offline.`);
+          showLiveError(`Room ${code} was not found or the host is offline. Click Join to retry.`);
         } else {
-          showLiveError('Could not connect to room. Check code & try again.');
+          showLiveError(`Could not connect to room ${code}. Check your connection & click Join to retry.`);
         }
-        leaveLiveRoom(true);
+        leaveLiveRoom(true, true);
+        liveJoinInput.value = code;
+        document.getElementById('live-popover').classList.remove('hidden');
       });
     }
 
-    function leaveLiveRoom(silent = false) {
+    function leaveLiveRoom(silent = false, preserveRoomParam = false) {
+      clearTimeout(live.connectTimer);
+      live.connectTimer = null;
       clearInterval(live.pingTimer);
       live.pingTimer = null;
       if (live.conn) { try { live.conn.close(); } catch (e) {} live.conn = null; }
@@ -4416,10 +6101,12 @@
       live.latencyMs = null;
       live.pendingChunks.clear();
       live.strokeQueue.clear();
-      const u = new URL(location.href);
-      if (u.searchParams.has('room')) {
-        u.searchParams.delete('room');
-        window.history.replaceState(null, '', u.toString());
+      if (!preserveRoomParam) {
+        const u = new URL(location.href);
+        if (u.searchParams.has('room')) {
+          u.searchParams.delete('room');
+          safeReplaceUrl(u.toString());
+        }
       }
       updateLiveUI();
       requestRender();
@@ -4429,10 +6116,10 @@
     // Wire Live Room UI
     document.getElementById('btn-live-menu').addEventListener('click', e => {
       e.stopPropagation();
-      document.getElementById('live-popover').classList.toggle('hidden');
-      document.getElementById('bg-popover').classList.add('hidden');
-      document.getElementById('geo-popover').classList.add('hidden');
-      document.getElementById('export-popover').classList.add('hidden');
+      const pop = document.getElementById('live-popover');
+      const opening = pop.classList.contains('hidden');
+      closeAllPopovers();
+      if (opening) pop.classList.remove('hidden');
     });
     liveNameInput.addEventListener('change', saveLiveName);
     document.getElementById('btn-live-create').addEventListener('click', createLiveRoom);
@@ -4465,9 +6152,10 @@
     // Auto-join room if opened via ?room=XXXX invite link
     const urlRoom = new URLSearchParams(location.search).get('room');
     if (urlRoom) {
+      const cleaned = extractRoomCode(urlRoom);
+      if (cleaned) liveJoinInput.value = cleaned;
       window.addEventListener('load', () => {
         setTimeout(() => {
-          document.getElementById('live-popover').classList.remove('hidden');
           joinLiveRoom(urlRoom);
         }, 200);
       });
