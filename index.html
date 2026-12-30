@@ -2972,29 +2972,13 @@
             if (a >= s - 0.08 && a <= e + 0.08) return it;
           }
         } else if (it.type === 'arrow') {
-          if (it.curved) {
-            const cx = (it.x1 + it.x2) / 2;
-            const cy = (it.y1 + it.y2) / 2 - Math.min(70, dist(it.x1, it.y1, it.x2, it.y2) * 0.2);
-            let prev = { x: it.x1, y: it.y1 };
-            for (let k = 1; k <= 14; k++) {
-              const t = k / 14;
-              const u = 1 - t;
-              const cur = {
-                x: u * u * it.x1 + 2 * u * t * cx + t * t * it.x2,
-                y: u * u * it.y1 + 2 * u * t * cy + t * t * it.y2,
-              };
-              if (distToSeg(wx, wy, prev.x, prev.y, cur.x, cur.y).dist <= tol + 4) return it;
-              prev = cur;
-            }
-          } else {
-            if (distToSeg(wx, wy, it.x1, it.y1, it.x2, it.y2).dist <= tol + 4) return it;
-          }
+          if (nearBent(wx, wy, it.x1, it.y1, it.x2, it.y2, bendOf(it), tol + 4)) return it;
         } else {
           // Boxed item with optional rotation
           const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
           const loc = invRotatePt(wx - cx, wy - cy, it.rot || 0);
           if (it.type === 'shape' && it.shape === 'line') {
-            if (distToSeg(loc.lx, loc.ly, -it.w / 2, -it.h / 2, it.w / 2, it.h / 2).dist <= tol + 4) return it;
+            if (nearBent(loc.lx, loc.ly, -it.w / 2, -it.h / 2, it.w / 2, it.h / 2, bendOf(it), tol + 4)) return it;
           } else if (Math.abs(loc.lx) <= it.w / 2 + 2 && Math.abs(loc.ly) <= it.h / 2 + 2) {
             return it;
           }
@@ -3231,7 +3215,9 @@
 
     // RENDERING
     function drawBackground() {
-      const s = SURFACES[state.surface] || SURFACES.light;
+      const s = { ...(SURFACES[state.surface] || SURFACES.light) };
+      if (window.dotInk) s.dot = window.dotInk;
+      if (window.gridInk) s.minor = s.major = window.gridInk;
       ctx.fillStyle = s.bg;
       ctx.fillRect(0, 0, viewW, viewH);
 
@@ -3451,7 +3437,8 @@
           }
           c.closePath();
         } else if (it.shape === 'line') {
-          c.moveTo(0, 0); c.lineTo(w, h);
+          const b = bendOf(it);
+          c.moveTo(0, 0); c.quadraticCurveTo(w / 2 + 2 * b.x, h / 2 + 2 * b.y, w, h);
         }
 
         if (it.shape !== 'line') c.fill();
@@ -3475,14 +3462,13 @@
         let endAngle = Math.atan2(y2 - y1, x2 - x1);
 
         c.beginPath();
-        if (it.curved) {
-          const cx = (x1 + x2) / 2;
-          const cy = (y1 + y2) / 2 - Math.min(70, dist(x1, y1, x2, y2) * 0.2);
-          c.moveTo(x1, y1);
+        const b = bendOf(it);
+        c.moveTo(x1, y1);
+        if (b.x || b.y) {
+          const cx = (x1 + x2) / 2 + 2 * b.x, cy = (y1 + y2) / 2 + 2 * b.y;
           c.quadraticCurveTo(cx, cy, x2, y2);
           endAngle = Math.atan2(y2 - cy, x2 - cx);
         } else {
-          c.moveTo(x1, y1);
           c.lineTo(x2, y2);
         }
         c.stroke();
@@ -3656,6 +3642,88 @@
       c.restore();
     }
 
+    const isLine = it => it && (it.type === 'arrow' || (it.type === 'shape' && it.shape === 'line'));
+    function bendOf(it) {
+      if (it.bx !== undefined) return { x: it.bx, y: it.by };
+      return { x: 0, y: it.curved ? -Math.min(70, dist(it.x1, it.y1, it.x2, it.y2) * 0.2) / 2 : 0 };
+    }
+    function bendHandle(it) {
+      const b = bendOf(it);
+      if (it.type === 'arrow') return { x: (it.x1 + it.x2) / 2 + b.x, y: (it.y1 + it.y2) / 2 + b.y };
+      const a = it.rot || 0;
+      return { x: it.x + it.w / 2 + b.x * Math.cos(a) - b.y * Math.sin(a), y: it.y + it.h / 2 + b.x * Math.sin(a) + b.y * Math.cos(a) };
+    }
+    function nearBent(px, py, x1, y1, x2, y2, b, tol) {
+      const cx = (x1 + x2) / 2 + 2 * b.x, cy = (y1 + y2) / 2 + 2 * b.y;
+      let ax = x1, ay = y1;
+      for (let k = 1; k <= 24; k++) {
+        const t = k / 24, u = 1 - t;
+        const x = u * u * x1 + 2 * u * t * cx + t * t * x2, y = u * u * y1 + 2 * u * t * cy + t * t * y2;
+        if (distToSeg(px, py, ax, ay, x, y).dist <= tol) return true;
+        ax = x; ay = y;
+      }
+      return false;
+    }
+    const selectedLine = () => {
+      if (selectedIds.size !== 1) return null;
+      const it = state.items.find(x => selectedIds.has(x.id));
+      return isLine(it) ? it : null;
+    };
+    let bending = null, hoverLine = null;
+    const canBend = () => activeTool === 'select' || activeTool === 'arrow' || activeTool === 'shape';
+    function lineAt(px, py) {
+      const tol = 14 / state.camera.zoom;
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        if (!isLine(it)) continue;
+        const b = bendOf(it);
+        if (it.type === 'arrow') {
+          if (nearBent(px, py, it.x1, it.y1, it.x2, it.y2, b, tol)) return it;
+        } else {
+          const a = -(it.rot || 0), dx = px - it.x - it.w / 2, dy = py - it.y - it.h / 2;
+          if (nearBent(dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a), -it.w / 2, -it.h / 2, it.w / 2, it.h / 2, b, tol)) return it;
+        }
+      }
+      return null;
+    }
+    const bendTarget = () => (bending && bending.it) || (canBend() && hoverLine && state.items.includes(hoverLine) ? hoverLine : selectedLine());
+    window.addEventListener('pointermove', e => {
+      if (bending || e.target !== canvas || e.buttons) return;
+      const w = screenToWorld(e.clientX, e.clientY);
+      const found = canBend() ? lineAt(w.wx, w.wy) : null;
+      if (found !== hoverLine) { hoverLine = found; requestRender(); }
+    }, true);
+    window.addEventListener('pointerdown', e => {
+      if (!canBend() || e.target !== canvas || e.button !== 0) return;
+      const w = screenToWorld(e.clientX, e.clientY);
+      // finger or mouse: the handle of the line under it, or of the selected line
+      const it = [lineAt(w.wx, w.wy), selectedLine()].find(l => l && dist(w.wx, w.wy, bendHandle(l).x, bendHandle(l).y) <= 16 / state.camera.zoom);
+      if (!it) return;
+      e.preventDefault();
+      e.stopPropagation();
+      bending = { it, id: e.pointerId };
+    }, true);
+    window.addEventListener('pointermove', e => {
+      if (!bending || e.pointerId !== bending.id) return;
+      e.stopPropagation();
+      const it = bending.it, w = screenToWorld(e.clientX, e.clientY);
+      if (it.type === 'arrow') {
+        it.bx = w.wx - (it.x1 + it.x2) / 2; it.by = w.wy - (it.y1 + it.y2) / 2;
+      } else {
+        const a = -(it.rot || 0), dx = w.wx - it.x - it.w / 2, dy = w.wy - it.y - it.h / 2;
+        it.bx = dx * Math.cos(a) - dy * Math.sin(a); it.by = dx * Math.sin(a) + dy * Math.cos(a);
+      }
+      requestRender();
+    }, true);
+    const endBend = e => {
+      if (!bending || e.pointerId !== bending.id) return;
+      bending = null;
+      pushHistory();
+      requestRender();
+    };
+    window.addEventListener('pointerup', endBend, true);
+    window.addEventListener('pointercancel', endBend, true);
+
     function drawSelectionAndAnchors() {
       const z = state.camera.zoom;
 
@@ -3672,6 +3740,18 @@
           ctx.lineWidth = 2 / z;
           ctx.stroke();
         }
+      }
+
+      const bl = bendTarget();
+      if (bl) {
+        const h = bendHandle(bl);
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 8 / z, 0, Math.PI * 2);
+        ctx.fillStyle = '#ec4899';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2 / z;
+        ctx.stroke();
       }
 
       if (selectedIds.size === 0) return;
@@ -5412,7 +5492,16 @@
           setTimeout(() => document.getElementById('s3d-search-input').focus(), 20);
         }
       }
-      else if (k === 'a') setTool('arrow');
+      else if (k === 'a') {
+        const c = hoverCursorWorld || screenToWorld(viewW / 2, viewH / 2);
+        const it = { id: uid('ar'), type: 'arrow', x1: c.wx - 70, y1: c.wy, x2: c.wx + 70, y2: c.wy, color: '#334155', strokeWidth: 2.5 };
+        state.items.push(it);
+        selectedIds = new Set([it.id]);
+        pushHistory();
+        setTool('select');
+        selectedIds = new Set([it.id]);
+        requestRender();
+      }
       else if (k === 't') setTool('text');
       else if (k === 'c') setTool('checklist');
       else if (k === 'i') fileInput.click();
@@ -5439,6 +5528,38 @@
         dropOverlay.classList.remove('show');
       }
     });
+    window.addTemplate = name => {
+      const c = screenToWorld(viewW / 2, viewH / 2);
+      const line = pts => state.items.push({ id: uid('ln'), type: 'stroke', tool: 'pen', color: '#2563eb', width: 2, points: pts.map(([x, y]) => ({ x: c.wx + x, y: c.wy + y })) });
+      const text = (t, x, y) => state.items.push({ id: uid('tx'), type: 'text', x: c.wx + x - 65, y: c.wy + y - 14, w: 130, h: 28, rot: 0, text: t, color: toolOpts.textColor, fontSize: 16, bold: true });
+      const box = (x, y, w, h) => line([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]);
+      if (name === 'Mind map') {
+        box(-80, -30, 160, 60); text('Main topic', 0, 0);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => {
+          line([[a * 80, b * 30], [a * 180, b * 120]]);
+          box(a * 250 - 70, b * 140 - 25, 140, 50);
+          text('Idea ' + (i + 1), a * 250, b * 140);
+        });
+      } else {
+        const cols = { 'Compare': ['Topic A', 'Topic B'], 'KWL chart': ['Know', 'Want to know', 'Learned'], 'Study planner': ['Subject', 'Task', 'Done'] }[name];
+        const x0 = -cols.length * 90;
+        cols.forEach((t, i) => { box(x0 + i * 180, -160, 180, 320); text(t, x0 + i * 180 + 90, -135); });
+        line([[x0, -110], [-x0, -110]]);
+      }
+      pushHistory();
+      setTool('select');
+      requestRender();
+    };
+    window.addFormula = (text, cx, cy) => {
+      const w = screenToWorld(cx, cy);
+      const width = Math.max(120, text.length * 11);
+      const it = { id: uid('tx'), type: 'text', x: w.wx - width / 2, y: w.wy - 18, w: width, h: 36, rot: 0, text, color: toolOpts.textColor, fontSize: 18, bold: false };
+      state.items.push(it);
+      selectedIds = new Set([it.id]);
+      pushHistory();
+      setTool('select');
+      requestRender();
+    };
     window.addEventListener('drop', e => {
       dropOverlay.classList.remove('show');
       if (!e.dataTransfer || !e.dataTransfer.files.length) return;
@@ -5836,7 +5957,8 @@
       }
 
       if (msg.type === 'laser') {
-        lasers.push({ pts: msg.pts, end: Date.now() });
+        const lt = msg.pts[msg.pts.length - 1].t;
+        lasers.push({ pts: msg.pts.map(p => ({ x: p.x, y: p.y, t: Date.now() - (lt - p.t) })), end: Date.now() });
         return;
       }
 
@@ -6642,38 +6764,19 @@
     let laserNow = null;
     function drawLasers() {
       const now = Date.now();
-      const z = state.camera.zoom;
       ctx.save();
       ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      ctx.shadowColor = '#ff2d75';
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = '#e0004f';
       for (const l of lasers) {
-        const age = l.end ? now - l.end : 0;
-        // soft breathing blink, then fade away during the last second
-        const pulse = l.end ? 0.6 + 0.4 * Math.cos(age / 700 * Math.PI * 2) : 1;
-        const alpha = pulse * Math.min(1, Math.max(0, (5000 - age) / 1000));
         const p = l.pts;
-        ctx.beginPath();
-        ctx.moveTo(p[0].x, p[0].y);
-        for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
-        ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y);
-        ctx.globalAlpha = alpha;
-        ctx.shadowColor = '#ff2d75';
-        ctx.shadowBlur = 16;
-        ctx.strokeStyle = '#d6004f';
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#ffd1e1';
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-        if (!l.end) {
-          // glowing tip while drawing
-          const t = p[p.length - 1];
-          ctx.shadowColor = '#ff2d75';
-          ctx.shadowBlur = 20;
-          ctx.fillStyle = '#ff4d8d';
-          ctx.beginPath(); ctx.arc(t.x, t.y, 5 / z, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0;
+        for (let i = 1; i < p.length; i++) {
+          const a = 1 - (now - p[i].t) / 2000;
+          if (a <= 0) continue;
+          ctx.globalAlpha = a;
+          ctx.lineWidth = 1 + 3 * a;
+          ctx.beginPath(); ctx.moveTo(p[i - 1].x, p[i - 1].y); ctx.lineTo(p[i].x, p[i].y); ctx.stroke();
         }
       }
       ctx.restore();
@@ -6684,14 +6787,14 @@
       e.stopPropagation();
       closeAllPopovers();
       const w = screenToWorld(e.clientX, e.clientY);
-      laserNow = { id: e.pointerId, pts: [{ x: w.wx, y: w.wy }], end: 0 };
+      laserNow = { id: e.pointerId, pts: [{ x: w.wx, y: w.wy, t: Date.now() }], end: 0 };
       lasers.push(laserNow);
       requestRender();
     }, true);
     window.addEventListener('pointermove', e => {
       if (!laserNow || e.pointerId !== laserNow.id) return;
       const w = screenToWorld(e.clientX, e.clientY);
-      laserNow.pts.push({ x: w.wx, y: w.wy });
+      laserNow.pts.push({ x: w.wx, y: w.wy, t: Date.now() });
       requestRender();
     }, true);
     const endLaser = e => {
@@ -6704,7 +6807,7 @@
     window.addEventListener('pointercancel', endLaser, true);
     setInterval(() => {
       if (!lasers.length) return;
-      for (let i = lasers.length - 1; i >= 0; i--) if (lasers[i].end && Date.now() - lasers[i].end > 5000) lasers.splice(i, 1);
+      for (let i = lasers.length - 1; i >= 0; i--) if (lasers[i].end && Date.now() - lasers[i].end > 2000) lasers.splice(i, 1);
       requestRender();
     }, 40);
     document.getElementById('bg-pick').addEventListener('input', e => {
@@ -6795,5 +6898,126 @@
     }
   })();
   </script>
+<div id="xbar">
+<span id="grip" title="Drag to move">⠿</span>
+<button id="fbtn">∑ Formulas</button>
+<select id="tpl"><option value="">✦ Templates</option><option>Mind map</option><option>Compare</option><option>KWL chart</option><option>Study planner</option></select>
+<button id="themebtn">◐ Glass</button>
+<label title="Dot colour"><input type="color" id="dotc" value="#94a3b8">Dots</label>
+<label title="Grid colour"><input type="color" id="gridc" value="#cbd5e1">Grid</label>
+</div>
+<dialog id="fdlg" style="max-width:min(520px,92vw);max-height:80vh;border:0;border-radius:12px;padding:16px;font:14px/1.7 sans-serif;background:#fff;color:#111"></dialog>
+<script>
+(() => {
+  const F = {
+    'Class 10': ['x = (−b ± √(b² − 4ac)) / 2a','AP: aₙ = a + (n−1)d, Sₙ = n/2 [2a + (n−1)d]','Distance = √((x₂−x₁)² + (y₂−y₁)²)','sin²θ + cos²θ = 1','Concentric circles chord = 2√(R² − r²)','Cone: V = ⅓πr²h, CSA = πrl','Sphere: V = 4⁄3 πr³, SA = 4πr²'],
+    'Class 11–12': ['sin(A±B) = sinA cosB ± cosA sinB','nCr = n! / (r!(n−r)!)','d(xⁿ)/dx = nxⁿ⁻¹','(uv)′ = u′v + uv′','∫xⁿ dx = xⁿ⁺¹/(n+1) + C, n ≠ −1','∫u dv = uv − ∫v du','v² = u² + 2as'],
+    'University basics': ['eⁱˣ = cos x + i sin x','Taylor: f(x) = Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!','det [a b; c d] = ad − bc','Av = λv, det(A − λI) = 0','Bayes: P(A|B) = P(B|A)P(A) / P(B)']
+  };
+  const d = document.getElementById('fdlg');
+  d.innerHTML = '<form method="dialog"><button>Close</button></form>' + Object.entries(F).map(([k, v]) => '<h3>' + k + '</h3>' + v.map(t => '<div class="fi" style="cursor:grab;touch-action:none;user-select:none;border:1px solid #ddd;border-radius:6px;padding:2px 8px;margin:4px 0">' + t + '</div>').join('')).join('');
+  document.getElementById('fbtn').onclick = () => d.show();
+  Object.assign(d.style, { position: 'fixed', top: '8vh', left: 'auto', right: '8px', margin: '0', zIndex: 10000, overflow: 'auto', boxShadow: '0 4px 20px #0005', maxWidth: 'min(320px,80vw)' });
+  d.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.fi');
+    if (!el) return;
+    e.preventDefault();
+    const g = el.cloneNode(true);
+    g.style.cssText += ';position:fixed;z-index:10001;background:#fff;color:#111;pointer-events:none;font:14px sans-serif';
+    document.body.appendChild(g);
+    const move = ev => { g.style.left = ev.clientX + 8 + 'px'; g.style.top = ev.clientY + 8 + 'px'; };
+    const done = ev => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', done);
+      window.removeEventListener('pointercancel', done);
+      g.remove();
+      const under = document.elementFromPoint(ev.clientX, ev.clientY);
+      if (ev.type === 'pointerup' && under && under.tagName === 'CANVAS') window.addFormula(el.textContent, ev.clientX, ev.clientY);
+    };
+    move(e);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', done);
+    window.addEventListener('pointercancel', done);
+  });
+  document.getElementById('tpl').onchange = e => { if (e.target.value) window.addTemplate(e.target.value); e.target.value = ''; };
+  const redraw = () => window.dispatchEvent(new Event('resize'));
+  document.getElementById('dotc').oninput = e => { window.dotInk = e.target.value; redraw(); };
+  document.getElementById('gridc').oninput = e => { window.gridInk = e.target.value; redraw(); };
+})();
+</script>
+<style>
+#xbar{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:6px 10px;width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.8);-webkit-backdrop-filter:blur(16px) saturate(1.8);border:1px solid rgba(255,255,255,.8);box-shadow:0 10px 30px rgba(30,41,59,.18),0 0 0 1px rgba(99,102,241,.15);font:600 13px system-ui,sans-serif;color:#1e293b}
+#xbar #grip{cursor:grab;touch-action:none;color:#94a3b8;font-size:18px;padding:0 4px;user-select:none}
+#xbar button,#xbar select{font:inherit;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+#xbar button{color:#fff;background:linear-gradient(135deg,#6366f1,#ec4899)}
+#xbar select{background:#eef2ff;color:#3730a3}
+#xbar button:hover,#xbar select:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(99,102,241,.35)}
+#xbar label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#xbar input[type=color]{width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+#xbar input::-webkit-color-swatch-wrapper{padding:0}
+#xbar input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #c7d2fe}
+#xbar input::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
+#fdlg{border-radius:20px!important;background:rgba(255,255,255,.94)!important}
+#fdlg h3{color:#6366f1;margin:12px 0 6px}
+#fdlg .fi{border-color:#e0e7ff!important;background:#f8f9ff;border-radius:10px!important}
+#fdlg button{border:0;border-radius:999px;padding:6px 14px;background:#eef2ff;color:#3730a3;cursor:pointer}
+</style>
+<script>
+(() => {
+  const bar = document.getElementById('xbar'), grip = document.getElementById('grip');
+  grip.onpointerdown = e => {
+    const r = bar.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    grip.setPointerCapture(e.pointerId);
+    grip.onpointermove = m => {
+      bar.style.transform = 'none';
+      bar.style.left = Math.max(0, Math.min(innerWidth - r.width, m.clientX - dx)) + 'px';
+      bar.style.top = Math.max(0, Math.min(innerHeight - r.height, m.clientY - dy)) + 'px';
+    };
+    grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; };
+  };
+})();
+</script>
+<style>
+body.glass header .glass-panel,body.glass #main-dock,body.glass #zoom-pill,body.glass #coord-pill,body.glass #xbar,body.glass #geo-hud,body.glass #props-bar,body.glass .popover,body.glass #fdlg{background:color-mix(in srgb,var(--ui-surface-solid) 45%,transparent)!important;backdrop-filter:blur(22px) saturate(1.9)!important;-webkit-backdrop-filter:blur(22px) saturate(1.9)!important;border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 34px rgba(30,41,59,.16),0 0 0 .5px rgba(15,23,42,.12)!important}
+header .glass-panel,#main-dock,#zoom-pill,#coord-pill,#xbar,#geo-hud,#props-bar{animation:barIn .55s cubic-bezier(.2,.9,.3,1.2) backwards;transition:box-shadow .3s,background .3s}
+@keyframes barIn{from{opacity:0;scale:.9;translate:0 8px}}
+.popover:not(.hidden),#fdlg[open]{animation:popIn .28s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes popIn{from{opacity:0;scale:.92}}
+#main-dock .tool-btn,#zoom-pill .tool-btn,header .glass-panel button{transition:scale .2s cubic-bezier(.3,1.6,.5,1),background-color .2s,color .2s}
+#main-dock .tool-btn:hover,#zoom-pill .tool-btn:hover,header .glass-panel button:hover{scale:1.1}
+#main-dock .tool-btn:active,#zoom-pill .tool-btn:active,header .glass-panel button:active,#xbar button:active{scale:.9}
+@media (prefers-reduced-motion:reduce){header .glass-panel,#main-dock,#zoom-pill,#coord-pill,#xbar,#geo-hud,#props-bar,#main-dock .tool-btn,#zoom-pill .tool-btn,header .glass-panel button,.popover,#fdlg{animation:none!important;transition:none!important}}
+</style>
+<script>
+(() => {
+  const b = document.getElementById('themebtn');
+  const set = glass => {
+    document.body.classList.toggle('glass', glass);
+    b.textContent = glass ? '◐ Glass' : '● Solid';
+    try { localStorage.setItem('sb-theme', glass ? 'glass' : 'solid'); } catch (e) {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem('sb-theme'); } catch (e) {}
+  set(saved !== 'solid');
+  b.onclick = () => set(!document.body.classList.contains('glass'));
+})();
+</script>
+<style>
+html body #coord-pill #zoom-pill{position:static!important;display:inline-flex!important;vertical-align:middle;margin:4px 0 0 6px;padding:0 2px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;animation:none}
+</style>
+<script>
+(() => {
+  const alg = document.getElementById('btn-alg'), zoom = document.getElementById('zoom-pill');
+  if (alg && zoom) alg.after(zoom);
+})();
+</script>
+<style>
+html body #xbar,html body #fdlg{background:var(--ui-surface)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important}
+html body.glass #xbar,html body.glass #fdlg{background:color-mix(in srgb,var(--ui-surface-solid) 45%,transparent)!important}
+html body #xbar button,html body #fdlg button{background:#2563eb!important;color:#fff!important}
+html body #xbar select{background:var(--ui-surface-solid)!important;color:var(--ui-text)!important}
+html body #fdlg .fi{background:var(--ui-hover)!important;border-color:var(--ui-border)!important}
+html body #fdlg h3{color:#3b82f6}
+</style>
 </body>
 </html>
