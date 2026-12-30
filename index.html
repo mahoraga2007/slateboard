@@ -824,6 +824,13 @@
 
       <div class="divider-v"></div>
 
+      <!-- 3D Studio Toggle (kept beside Geometry Box) -->
+      <button id="sb3d-open" type="button" class="seg-btn !px-2.5 !py-1.5" title="Open 3D Studio" aria-label="Open 3D Studio">
+        <span aria-hidden="true">◇</span> <span class="hide-xs">3D Studio</span>
+      </button>
+
+      <div class="divider-v"></div>
+
       <!-- 2-Person Live Room Toggle -->
       <div class="relative">
         <button id="btn-live-menu" class="seg-btn !px-2.5 !py-1.5" title="Live 2-person whiteboard" aria-label="Live 2-person whiteboard">
@@ -1581,6 +1588,7 @@
       for (const g of state.geoTools) {
         const edges = getGeoEdges(g);
         for (const e of edges) {
+          if (g.type === 'ruler') bestD = Math.min(bestD, g.height * 0.28);
           if (e.type === 'line') {
             const res = distToSeg(wx, wy, e.p1.x, e.p1.y, e.p2.x, e.p2.y);
             if (res.dist < bestD) {
@@ -3474,7 +3482,7 @@
         c.stroke();
 
         // Crisp arrowhead
-        const ah = Math.max(9, sw * 4);
+        const ah = it.noHead ? 0 : Math.max(9, sw * 4);
         c.beginPath();
         c.moveTo(x2, y2);
         c.lineTo(x2 - ah * Math.cos(endAngle - 0.42), y2 - ah * Math.sin(endAngle - 0.42));
@@ -3847,31 +3855,31 @@
 
         // Acrylic body
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.18)';
+        ctx.shadowColor = 'rgba(15,23,42,0.10)';
         ctx.shadowBlur = 14;
         ctx.shadowOffsetY = 5;
         roundRectPath(0, 0, g.length, g.height, 6);
-        ctx.fillStyle = isDark ? 'rgba(186, 230, 253, 0.24)' : 'rgba(224, 242, 254, 0.72)';
+        ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.55)';
         ctx.fill();
         ctx.restore();
 
         roundRectPath(0, 0, g.length, g.height, 6);
-        ctx.strokeStyle = isActive ? '#0284c7' : 'rgba(2, 132, 199, 0.55)';
+        ctx.strokeStyle = isActive ? '#0284c7' : 'rgba(100, 116, 139, 0.35)';
         ctx.lineWidth = isActive ? 2 / z : 1.3 / z;
         ctx.stroke();
 
         // mm & cm ticks along top measuring edge
         const totalMm = Math.floor(g.length / (PX_PER_CM / 10));
-        ctx.strokeStyle = isDark ? '#e0f2fe' : '#0f172a';
-        ctx.fillStyle = isDark ? '#e0f2fe' : '#0f172a';
+        ctx.strokeStyle = isDark ? '#e0f2fe' : '#475569';
+        ctx.fillStyle = isDark ? '#e0f2fe' : '#475569';
         ctx.textAlign = 'center';
         ctx.font = '600 11px Inter, sans-serif';
         for (let mm = 0; mm <= totalMm; mm++) {
           const x = mm * (PX_PER_CM / 10);
           const isCm = mm % 10 === 0;
           const isHalf = mm % 5 === 0;
-          const th = isCm ? 18 : isHalf ? 12 : 7;
-          ctx.lineWidth = isCm ? 1.4 : 0.9;
+          const th = isCm ? 14 : isHalf ? 9 : 5;
+          ctx.lineWidth = isCm ? 1 : 0.5;
           ctx.beginPath();
           ctx.moveTo(x, 0);
           ctx.lineTo(x, th);
@@ -3908,13 +3916,13 @@
 
         // Translucent semicircle
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.16)';
+        ctx.shadowColor = 'rgba(15,23,42,0.10)';
         ctx.shadowBlur = 14;
         ctx.shadowOffsetY = 5;
         ctx.beginPath();
         ctx.arc(0, 0, R, Math.PI, 0, false);
         ctx.closePath();
-        ctx.fillStyle = isDark ? 'rgba(254, 240, 138, 0.16)' : 'rgba(254, 243, 199, 0.68)';
+        ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.55)';
         ctx.fill();
         ctx.restore();
 
@@ -3922,20 +3930,20 @@
         ctx.beginPath();
         ctx.arc(0, 0, R, Math.PI, 0, false);
         ctx.closePath();
-        ctx.strokeStyle = isActive ? '#d97706' : 'rgba(217, 119, 6, 0.65)';
+        ctx.strokeStyle = isActive ? '#d97706' : 'rgba(100, 116, 139, 0.35)';
         ctx.lineWidth = isActive ? 2 / z : 1.3 / z;
         ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(0, 0, R * 0.56, Math.PI, 0, false);
         ctx.closePath();
-        ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.2)';
         ctx.lineWidth = 1 / z;
         ctx.stroke();
 
         // Degree ticks 0..180
-        ctx.strokeStyle = isDark ? '#fef3c7' : '#451a03';
-        ctx.fillStyle = isDark ? '#fef3c7' : '#451a03';
+        ctx.strokeStyle = isDark ? '#fef3c7' : '#475569';
+        ctx.fillStyle = isDark ? '#fef3c7' : '#475569';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let d = 0; d <= 180; d++) {
@@ -4022,7 +4030,7 @@
 
         // Outer triangle with cutout (evenodd)
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.16)';
+        ctx.shadowColor = 'rgba(15,23,42,0.10)';
         ctx.shadowBlur = 14;
         ctx.shadowOffsetY = 5;
         ctx.beginPath();
@@ -4045,8 +4053,8 @@
         ctx.stroke();
 
         // Ticks on horizontal & vertical legs
-        ctx.strokeStyle = isDark ? '#f1f5f9' : '#0f172a';
-        ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+        ctx.strokeStyle = isDark ? '#f1f5f9' : '#475569';
+        ctx.fillStyle = isDark ? '#f1f5f9' : '#475569';
         ctx.lineWidth = 1;
         ctx.font = '600 10px Inter, sans-serif';
         const mmW = Math.floor(w / (PX_PER_CM / 10));
@@ -4361,7 +4369,7 @@
       }
 
       const geoHit = hitTestGeoHandle(pointer.wx, pointer.wy);
-      if (geoHit && (activeTool === 'select' || geoHit.kind !== 'move' || geoHit.g.type === 'compass')) {
+      if (geoHit && (activeTool === 'select' || activeTool === 'pen' || activeTool === 'highlighter' || geoHit.kind !== 'move' || geoHit.g.type === 'compass')) {
         activeGeoId = geoHit.g.id;
         updateGeoHud();
         if (geoHit.kind === 'close') {
@@ -5550,6 +5558,48 @@
       setTool('select');
       requestRender();
     };
+    window.addItems = (list, W, H) => {
+      const k = Math.min(viewW * 0.8 / W, viewH * 0.7 / H, 1) / state.camera.zoom;
+      const c = screenToWorld(viewW / 2, viewH / 2);
+      const boxes = list.filter(o => !o.from);
+      const added = boxes.map(o => ({ rot: 0, stroke: 'transparent', strokeWidth: 1.5, dash: false, textColor: '#1f2937', ...o, id: uid('sh'), type: 'shape', x: c.wx + (o.x - W / 2) * k, y: c.wy + (o.y - H / 2) * k, w: o.w * k, h: o.h * k, fontSize: (o.fontSize || 13) * k }));
+      const lines = list.filter(o => o.from).map(o => ({ id: uid('ar'), type: 'arrow', noHead: true, x1: 0, y1: 0, x2: 0, y2: 0, color: o.fill, strokeWidth: 4 * k,
+        startRef: { id: added[boxes.indexOf(o.from)].id, side: o.fromSide }, endRef: { id: added[boxes.indexOf(o.to)].id, side: o.toSide } }));
+      state.items.push(...lines, ...added);
+      syncConnectedArrows();
+      pushHistory();
+      setTool('select');
+      selectedIds = new Set();
+      requestRender();
+    };
+    window.inkToText = async () => {
+      const ink = state.items.filter(i => selectedIds.has(i.id) && i.type === 'stroke' && i.points.length);
+      if (!ink.length) return showToast('Select your handwriting first (Select tool, drag a box around it)');
+      const pts = ink.flatMap(i => i.points);
+      const x = Math.min(...pts.map(p => p.x)), y = Math.min(...pts.map(p => p.y));
+      const w = Math.max(...pts.map(p => p.x)) - x, h = Math.max(...pts.map(p => p.y)) - y;
+      showToast('Reading handwriting…');
+      try {
+        const r = await fetch('https://inputtools.google.com/request?itc=en-t-i0-handwrit&app=demopage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ options: 'enable_pre_space', requests: [{ writing_guide: { writing_area_width: Math.ceil(w) + 20, writing_area_height: Math.ceil(h) + 20 },
+            ink: ink.map(i => [i.points.map(p => Math.round(p.x - x)), i.points.map(p => Math.round(p.y - y)), []]), language: 'en' }] })
+        });
+        const data = await r.json();
+        const text = data[1][0][1][0];
+        if (!text) throw new Error('empty');
+        const size = Math.max(16, Math.min(64, Math.round(h * 0.7)));
+        const gone = new Set(ink.map(i => i.id));
+        state.items = state.items.filter(i => !gone.has(i.id));
+        state.items.push({ id: uid('tx'), type: 'text', x, y, w: Math.max(w, text.length * size * 0.6), h: Math.max(h, size * 1.4), rot: 0, text, color: toolOpts.textColor, fontSize: size, bold: false });
+        selectedIds = new Set();
+        pushHistory();
+        requestRender();
+      } catch (e) {
+        showToast('Could not read it. Check internet and try one line at a time.');
+      }
+    };
     window.addFormula = (text, cx, cy) => {
       const w = screenToWorld(cx, cy);
       const width = Math.max(120, text.length * 11);
@@ -5869,37 +5919,39 @@
         dot.classList.add('connecting');
         pdot.classList.add('connecting');
         lbl.textContent = live.status === 'waiting' ? 'Waiting…' : 'Connecting…';
-        lat.textContent = live.status === 'waiting' ? '1/2 online' : 'Connecting…';
+        lat.textContent = live.status === 'waiting' ? '1/4 online' : 'Connecting…';
         setupView.classList.add('hidden');
         activeView.classList.remove('hidden');
         codeEl.textContent = live.roomCode;
         peerLbl.textContent = live.status === 'waiting' ? 'Waiting for friend to join…' : 'Connecting to room…';
-        countBadge.textContent = '1/2';
+        countBadge.textContent = '1/4';
       } else if (live.status === 'connected') {
         dot.classList.add('connected');
         pdot.classList.add('connected');
         btn.classList.add('live-btn-connected');
-        lbl.textContent = 'Live · 2/2';
+        lbl.textContent = `Live · ${live.count || 2}/4`;
         lat.textContent = live.latencyMs !== null ? `${live.latencyMs} ms` : 'Connected';
         setupView.classList.add('hidden');
         activeView.classList.remove('hidden');
         codeEl.textContent = live.roomCode;
         peerLbl.textContent = `Connected with ${live.peerName}`;
-        countBadge.textContent = '2/2';
+        countBadge.textContent = `${live.count || 2}/4`;
       }
     }
 
-    function sendRaw(msgObj) {
-      if (!live.conn || !live.conn.open) return;
+    function sendRaw(msgObj, only) {
+      const targets = (only ? [only] : live.role === 'host' ? (live.conns || []) : [live.conn]).filter(c => c && c.open);
+      if (!targets.length) return;
+      const sendAll = d => targets.forEach(c => c.send(d));
       try {
         const str = JSON.stringify(msgObj);
         if (str.length <= LIVE_CHUNK_SIZE) {
-          live.conn.send({ __t: 'json', data: str });
+          sendAll({ __t: 'json', data: str });
         } else {
           const id = uid('ck');
           const total = Math.ceil(str.length / LIVE_CHUNK_SIZE);
           for (let i = 0; i < total; i++) {
-            live.conn.send({
+            sendAll({
               __t: 'chunk', id, idx: i, total,
               data: str.slice(i * LIVE_CHUNK_SIZE, (i + 1) * LIVE_CHUNK_SIZE)
             });
@@ -5908,10 +5960,15 @@
       } catch (e) {}
     }
 
-    function handleIncomingEnvelope(env) {
+    function handleIncomingEnvelope(env, from) {
       if (!env) return;
+      if (live.role === 'host') {
+        let type = '';
+        if (env.__t === 'json') { try { type = JSON.parse(env.data).type; } catch (e) {} }
+        if (!['hello', 'ping', 'pong', 'voice_off'].includes(type)) (live.conns || []).forEach(c => { if (c !== from && c.open) c.send(env); });
+      }
       if (env.__t === 'json') {
-        try { handleLiveMessage(JSON.parse(env.data)); } catch (e) {}
+        try { handleLiveMessage(JSON.parse(env.data), from); } catch (e) {}
       } else if (env.__t === 'chunk') {
         let entry = live.pendingChunks.get(env.id);
         if (!entry) {
@@ -5929,8 +5986,9 @@
       }
     }
 
-    function handleLiveMessage(msg) {
+    function handleLiveMessage(msg, from) {
       if (!msg || !msg.type) return;
+      if (msg.type === 'count') { live.count = msg.n; updateLiveUI(); return; }
 
       if (msg.type === 'hello') {
         live.peerName = msg.name || 'Friend';
@@ -5940,7 +5998,7 @@
       }
 
       if (msg.type === 'ping') {
-        sendRaw({ type: 'pong', ts: msg.ts });
+        sendRaw({ type: 'pong', ts: msg.ts }, from);
         return;
       }
       if (msg.type === 'pong') {
@@ -5969,6 +6027,7 @@
 
       if (msg.type === 'cursor') {
         if (!live.showCursor) return;
+        (live.cursors = live.cursors || {})[msg.name + msg.color] = { x: msg.x, y: msg.y, name: msg.name || live.peerName, color: msg.color || live.peerColor, ts: Date.now() };
         live.remoteCursor = { x: msg.x, y: msg.y, name: msg.name || live.peerName, color: msg.color || live.peerColor, ts: Date.now() };
         requestRender();
         return;
@@ -6162,9 +6221,11 @@
     }
 
     function drawRemoteCursor() {
-      if (!live.showCursor || live.status !== 'connected' || !live.remoteCursor) return;
-      if (Date.now() - live.remoteCursor.ts > 8000) return;
-      const rc = live.remoteCursor;
+      for (const rc of Object.values(live.cursors || {})) drawOneCursor(rc);
+    }
+    function drawOneCursor(rc) {
+      if (!live.showCursor || live.status !== 'connected') return;
+      if (Date.now() - rc.ts > 8000) return;
       const p = worldToScreen(rc.x, rc.y);
       ctx.save();
       ctx.translate(p.sx, p.sy);
@@ -6194,8 +6255,13 @@
       ctx.restore();
     }
 
+    function shareCount() {
+      live.count = 1 + (live.conns || []).filter(c => c.open).length;
+      sendRaw({ type: 'count', n: live.count });
+    }
     function wireLiveConnection(conn) {
-      live.conn = conn;
+      if (live.role === 'host') (live.conns = live.conns || []).push(conn);
+      if (!live.conn || !live.conn.open) live.conn = conn;
       conn.on('open', () => {
         clearTimeout(live.connectTimer);
         live.connectTimer = null;
@@ -6209,7 +6275,7 @@
           u.searchParams.set('room', live.roomCode);
           safeReplaceUrl(u.toString());
         }
-        sendRaw({ type: 'hello', name: live.myName, color: live.myColor });
+        sendRaw({ type: 'hello', name: live.myName, color: live.myColor }, conn);
         if (live.role === 'host') {
           sendRaw({
             type: 'welcome_snapshot',
@@ -6218,7 +6284,8 @@
             surface: state.surface,
             title: state.title,
             geoTools: live.syncGeo ? state.geoTools : [],
-          });
+          }, conn);
+          shareCount();
           showToast('Friend joined your live board!');
         } else {
           showToast(`Joined live room ${live.roomCode}!`);
@@ -6227,12 +6294,23 @@
         live.pingTimer = setInterval(() => sendRaw({ type: 'ping', ts: Date.now() }), 3000);
       });
 
-      conn.on('data', handleIncomingEnvelope);
+      conn.on('data', env => handleIncomingEnvelope(env, conn));
 
       conn.on('close', () => {
         const wasConnecting = live.status === 'connecting';
         clearTimeout(live.connectTimer);
         live.connectTimer = null;
+        if (live.role === 'host') {
+          live.conns = (live.conns || []).filter(c => c !== conn);
+          live.cursors = {};
+          if (live.conns.length) {
+            if (live.conn === conn) live.conn = live.conns[0];
+            shareCount();
+            updateLiveUI();
+            showToast('A friend left');
+            return;
+          }
+        }
         clearInterval(live.pingTimer);
         live.conn = null;
         live.remoteCursor = null;
@@ -6317,7 +6395,7 @@
       });
 
       peer.on('connection', conn => {
-        if (live.conn && live.conn.open) {
+        if ((live.conns || []).length >= 3) {
           conn.on('open', () => conn.close());
           return;
         }
@@ -6397,6 +6475,9 @@
       if (live.conn) { try { live.conn.close(); } catch (e) {} live.conn = null; }
       if (live.peer) { try { live.peer.destroy(); } catch (e) {} live.peer = null; }
       live.role = null;
+      live.conns = [];
+      live.cursors = {};
+      live.count = 0;
       live.roomCode = '';
       live.status = 'offline';
       live.remoteCursor = null;
@@ -6901,7 +6982,8 @@
 <div id="xbar">
 <span id="grip" title="Drag to move">⠿</span>
 <button id="fbtn">∑ Formulas</button>
-<select id="tpl"><option value="">✦ Templates</option><option>Mind map</option><option>Compare</option><option>KWL chart</option><option>Study planner</option></select>
+<button id="tpl">✦ Templates</button>
+<button id="inkbtn" onclick="window.inkToText()">✍ To text</button>
 <button id="themebtn">◐ Glass</button>
 <label title="Dot colour"><input type="color" id="dotc" value="#94a3b8">Dots</label>
 <label title="Grid colour"><input type="color" id="gridc" value="#cbd5e1">Grid</label>
@@ -7019,5 +7101,323 @@ html body #xbar select{background:var(--ui-surface-solid)!important;color:var(--
 html body #fdlg .fi{background:var(--ui-hover)!important;border-color:var(--ui-border)!important}
 html body #fdlg h3{color:#3b82f6}
 </style>
+<dialog id="gal"><form method="dialog"><b>Templates</b><button>Close</button></form><div id="galgrid"></div></dialog>
+<style>
+#gal{width:min(720px,94vw);max-height:84vh;overflow:auto;border:1px solid var(--ui-border);border-radius:20px;padding:16px;background:var(--ui-surface-solid);color:var(--ui-text);font:14px system-ui,sans-serif}
+#gal::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(4px)}
+#gal[open]{animation:popIn .28s cubic-bezier(.2,.9,.3,1.25)}
+#gal form{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:12px}
+#galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{border:1px solid var(--ui-border);border-radius:14px;padding:12px;transition:translate .2s,box-shadow .2s}
+.card:hover{translate:0 -3px;box-shadow:0 10px 24px rgba(37,99,235,.2);border-color:#3b82f6}
+.card canvas{width:100%;background:#fff;border-radius:10px}
+.card b{display:block;margin:8px 0}
+#gal button{border:0;border-radius:9px;padding:8px 14px;background:#2563eb;color:#fff;font:600 13px system-ui;cursor:pointer}
+</style>
+<script>
+(() => {
+  const C = ['#ff8a80','#ffd966','#6fd89b','#8ed8ff','#b4a7f5','#f7a8d8','#ffb366'];
+  const P = ['#ffe3e0','#fff6d1','#dcf7e6','#e0f4ff','#ece9fd','#fde8f5','#ffeada'];
+  const R = (x, y, w, h, fill, text = '', o = {}) => ({ shape: 'round', x, y, w, h, fill, text, ...o });
+  const title = (t, W) => R(0, 0, W, 40, 'transparent', t, { fontSize: 22, textColor: '#2563eb' });
+  const table = (name, heads, rows, cells = () => '', cw = 130, ch = 54) => {
+    const W = heads.length * cw, list = [title(name, W)];
+    heads.forEach((h, i) => {
+      list.push(R(i * cw + 2, 50, cw - 4, 40, C[i % 7], h));
+      for (let r = 0; r < rows; r++) list.push(R(i * cw + 2, 94 + r * ch, cw - 4, ch - 4, P[i % 7], cells(i, r)));
+    });
+    return [list, W, 94 + rows * ch];
+  };
+  const week = (name, labels) => table(name, ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], labels.length, (i, r) => i ? '' : labels[r], 100);
+  const quad = (name, q) => {
+    const list = [title(name, 600)];
+    q.forEach((t, i) => {
+      const x = (i % 2) * 302, y = 50 + Math.floor(i / 2) * 222;
+      list.push(R(x, y, 298, 218, P[i], '', { stroke: C[i] }), R(x + 8, y + 8, 282, 36, C[i], t));
+    });
+    return [list, 600, 490];
+  };
+  const notes = (name, words, cols) => {
+    const list = [title(name, cols * 130)];
+    words.forEach((t, i) => list.push(R((i % cols) * 130 + 5, 55 + Math.floor(i / cols) * 130, 120, 120, C[(i * 3 + Math.floor(i / cols)) % 7], t)));
+    return [list, cols * 130, 55 + Math.ceil(words.length / cols) * 130];
+  };
+  const link = (x1, y1, x2, y2, fill) => {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    return R((x1 + x2) / 2 - len / 2, (y1 + y2) / 2 - 2, len, 4, fill, '', { rot: Math.atan2(y2 - y1, x2 - x1) });
+  };
+  const mind = () => {
+    const links = [], nodes = [];
+    const root = R(320, 230, 160, 60, C[4], 'Main idea', { fontSize: 18 });
+    const join = (from, fromSide, to, toSide, fill) => links.push({ from, fromSide, to, toSide, fill });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => {
+      const x = 400 + a * 180, y = 260 + b * 150, out = a > 0 ? 'right' : 'left', back = a > 0 ? 'left' : 'right';
+      const branch = R(x - 60, y - 24, 120, 48, C[i], 'Branch ' + (i + 1));
+      nodes.push(branch);
+      join(root, out, branch, back, C[i]);
+      [-55, 55].forEach(d => {
+        const leaf = R(x + a * 160 - 50, y + d - 17, 100, 34, P[i], 'Detail', { stroke: C[i] });
+        nodes.push(leaf);
+        join(branch, out, leaf, back, C[i]);
+      });
+    });
+    return [[...links, ...nodes, root], 800, 520];
+  };
+  const clock = () => {
+    const list = [R(60, 60, 440, 440, '#f8fafc', '', { shape: 'circle', stroke: '#475569', strokeWidth: 3 })], top = [];
+    for (let h = 1; h <= 12; h++) {
+      const a = h * Math.PI / 6, x = 280 + 220 * Math.sin(a), y = 280 - 220 * Math.cos(a);
+      list.push(link(280, 280, x, y, C[h % 7]));
+      top.push(R(x - 20, y - 20, 40, 40, C[h % 7], String(h), { shape: 'circle' }), R(280 + 135 * Math.sin(a) - 30, 280 - 135 * Math.cos(a) - 12, 60, 24, P[h % 7], 'Task', { fontSize: 11 }));
+    }
+    return [[...list, ...top], 560, 530];
+  };
+  const venn = () => [[title('Venn Diagram', 600),
+    R(40, 60, 340, 340, 'rgba(111,216,155,.4)', '', { shape: 'circle', stroke: '#22a565' }),
+    R(220, 60, 340, 340, 'rgba(247,168,216,.45)', '', { shape: 'circle', stroke: '#db4f9f' }),
+    R(80, 210, 130, 40, 'transparent', 'Set A'), R(390, 210, 130, 40, 'transparent', 'Set B'), R(240, 210, 120, 40, 'transparent', 'Both')], 600, 410];
+  const axes = () => [[title('L-Shape Matrix', 560), R(60, 60, 4, 400, '#1f2937'), R(60, 456, 490, 4, '#1f2937'),
+    R(305, 60, 2, 400, '#94a3b8'), R(60, 259, 490, 2, '#94a3b8'),
+    R(0, 70, 56, 30, 'transparent', 'Value'), R(440, 466, 110, 30, 'transparent', 'Feasibility'),
+    R(360, 110, 90, 90, C[1], 'Idea'), R(130, 310, 90, 90, C[1], 'Idea')], 560, 500];
+  const T = {
+    'Sticky Notes Grid': () => notes('Sticky Notes', Array(12).fill(''), 4),
+    'Daily Planner': () => table('Daily Planner', ['Top 3', 'Time blocks', 'To-do', 'Notes'], 5, (i, r) => i === 0 && r < 3 ? r + 1 + '.' : '', 160),
+    'SWOT Analysis': () => quad('SWOT Analysis', ['Strengths', 'Weaknesses', 'Opportunities', 'Threats']),
+    'Mind Map Classic': mind,
+    'Weekly Schedule': () => week('Weekly Schedule', ['Morning', 'Afternoon', 'Evening']),
+    'L-Shape Matrix': axes,
+    'Habit Tracker': () => week('Habit Tracker', ['Habit 1', 'Habit 2', 'Habit 3', 'Habit 4', 'Habit 5', 'Habit 6']),
+    'Priority Matrix': () => quad('Priority Matrix', ['Urgent + Important', 'Important, not urgent', 'Urgent, not important', 'Neither']),
+    'Clock Diagram': clock,
+    'Eisenhower Matrix': () => quad('Eisenhower Matrix', ['Do first', 'Schedule', 'Delegate', 'Drop']),
+    'Task Board': () => table('My Task Board', ['To Do', 'In Progress', 'Review', 'Done'], 4, () => 'Task', 160),
+    'Venn Diagram': venn,
+    'SMART Goal': () => table('SMART Goal Planner', ['Specific', 'Measurable', 'Achievable', 'Relevant', 'Time-bound'], 3),
+    'Weekly Reflection': () => table('Weekly Reflection', ['Wins', 'Challenges', 'Lessons', 'Next steps', 'Grateful for'], 3),
+    'Meal Planner': () => week('Weekly Meal Planner', ['Breakfast', 'Lunch', 'Snack', 'Dinner']),
+    'Study Planner': () => week('Weekly Study Planner', ['Morning', 'Afternoon', 'Night']),
+    'Professional Goals': () => notes('Professional Goals', ['Learn a skill', 'Network', 'Certificate', 'Portfolio', 'Mentor', 'Read more', 'Public speaking', 'Internship', 'Side project', 'Time management', 'Resume', 'Teamwork'], 6)
+  };
+  const gal = document.getElementById('gal'), grid = document.getElementById('galgrid');
+  for (const [name, make] of Object.entries(T)) {
+    const [list, W, H] = make();
+    const card = document.createElement('div'), cv = document.createElement('canvas'), label = document.createElement('b'), use = document.createElement('button');
+    card.className = 'card'; cv.width = 360; cv.height = 250;
+    const g = cv.getContext('2d'), k = Math.min(340 / W, 230 / H);
+    g.translate((360 - W * k) / 2, (250 - H * k) / 2); g.scale(k, k);
+    for (const o of list) {
+      if (o.from) {
+        const pt = (n, side) => [n.x + (side === 'right' ? n.w : side === 'left' ? 0 : n.w / 2), n.y + n.h / 2];
+        g.beginPath(); g.moveTo(...pt(o.from, o.fromSide)); g.lineTo(...pt(o.to, o.toSide)); g.strokeStyle = o.fill; g.lineWidth = 4; g.stroke();
+        continue;
+      }
+      g.save(); g.translate(o.x + o.w / 2, o.y + o.h / 2); g.rotate(o.rot || 0); g.beginPath();
+      if (o.shape === 'circle') g.ellipse(0, 0, o.w / 2, o.h / 2, 0, 0, 7); else g.rect(-o.w / 2, -o.h / 2, o.w, o.h);
+      g.fillStyle = o.fill; g.fill();
+      if (o.stroke) { g.strokeStyle = o.stroke; g.lineWidth = 3; g.stroke(); }
+      g.fillStyle = o.textColor || '#1f2937'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 ' + (o.fontSize || 13) + 'px sans-serif';
+      g.fillText(o.text, 0, 0); g.restore();
+    }
+    label.textContent = name; use.textContent = 'Use template';
+    use.onclick = () => { gal.close(); const [l, w, h] = make(); window.addItems(l, w, h); };
+    card.append(cv, label, use); grid.append(card);
+  }
+  document.getElementById('tpl').onclick = () => gal.showModal();
+})();
+</script>
+<button id="eye" title="Hide or show tools (Shift+H)">👁 Hide</button>
+<style>
+#eye{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:10002;border:1px solid var(--ui-border);border-radius:999px;padding:9px 14px;background:var(--ui-surface);color:var(--ui-text);font:600 13px system-ui;cursor:pointer;transition:opacity .25s}
+body.zen header,body.zen #main-dock,body.zen #zoom-pill,body.zen #coord-pill,body.zen #xbar,body.zen #props-bar,body.zen .popover{display:none!important}
+body.zen #eye{opacity:.35}
+body.zen #eye:hover{opacity:1}
+</style>
+<script>
+(() => {
+  const eye = document.getElementById('eye');
+  const me = document.getElementById('coord-me');
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
+  me.before(row);
+  row.append(me, eye);
+  const toggle = () => {
+    const zen = document.body.classList.toggle('zen');
+    eye.textContent = zen ? '👁 Show' : '👁 Hide';
+    (zen ? document.body : row).append(eye);
+  };
+  eye.onclick = () => { toggle(); eye.blur(); };
+  window.addEventListener('keydown', e => {
+    if (e.shiftKey && e.code === 'KeyH' && !/INPUT|TEXTAREA/.test(e.target.tagName) && !e.target.isContentEditable) { e.preventDefault(); e.stopPropagation(); toggle(); }
+  }, true);
+})();
+</script>
+<style>
+html body #coord-pill #eye{position:static;padding:3px 9px;font-size:11px}
+</style>
+<div id="watermark" aria-hidden="true">SlateBoard · mahoraga2007</div>
+<style>
+#watermark{position:fixed;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;pointer-events:none;user-select:none;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;color:var(--ui-text);opacity:.22}
+body[data-dock="right"] #watermark{right:66px}
+@media (max-width:640px){#watermark{bottom:auto;top:calc(54px + env(safe-area-inset-top,0px));right:12px;font-size:9px}}
+/* softer, calmer styling */
+html body header .glass-panel,html body #main-dock,html body #coord-pill,html body #xbar,html body #props-bar{border-radius:18px!important;box-shadow:0 8px 28px rgba(15,23,42,.10),0 1px 3px rgba(15,23,42,.08)!important}
+html body #xbar{gap:4px;padding:5px 8px}
+html body #xbar button{background:transparent!important;color:var(--ui-text)!important;font-weight:600;font-size:13px;padding:7px 12px}
+html body #xbar button:hover{background:var(--ui-hover)!important;box-shadow:none}
+html body #xbar label{font-size:12px;font-weight:600;padding:0 4px}
+html body #xbar input[type=color]{width:18px;height:18px}
+html body #main-dock .tool-btn.active,html body #btn-alg,html body #btn-tp{background:linear-gradient(135deg,#3b82f6,#6366f1)!important;color:#fff!important}
+html body #coord-pill{padding:10px 12px!important}
+html body #coord-pill input,html body #coord-pill button{border-radius:999px!important}
+</style>
+<style>
+/* narrow windows: keep the coordinates box and watermark above the bottom toolbar */
+@media (max-width:1080px){ html body[data-dock="bottom"] #coord-pill{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important} }
+@media (min-width:641px) and (max-width:1080px){ html body[data-dock="bottom"] #watermark{bottom:calc(84px + env(safe-area-inset-bottom,0px))} }
+</style>
+
+<!-- SlateBoard 3D Studio -->
+<section id="sb3d" aria-label="SlateBoard 3D Studio" hidden>
+  <header class="sb3d-top">
+    <div class="sb3d-brand"><span class="sb3d-mark">◇</span><div><b>SlateBoard</b><small>3D Studio</small></div></div>
+    <div class="sb3d-top-actions">
+      <span class="sb3d-status"><i></i> Ready</span>
+      <button id="sb3d-export" class="sb3d-btn primary">Export image</button>
+      <button id="sb3d-close" class="sb3d-btn">✕ <span class="sb3d-close-text">Back to board</span></button>
+    </div>
+  </header>
+  <div class="sb3d-layout">
+    <aside class="sb3d-tools">
+      <div class="sb3d-panel-title">ADD SHAPES</div>
+      <button data-shape="box" class="sb3d-tool"><span>⬛</span>Cube</button>
+      <button data-shape="sphere" class="sb3d-tool"><span>⚪</span>Sphere</button>
+      <button data-shape="cylinder" class="sb3d-tool"><span>▰</span>Cylinder</button>
+      <button data-shape="cone" class="sb3d-tool"><span>△</span>Cone</button>
+      <button data-shape="torus" class="sb3d-tool"><span>◉</span>Torus</button>
+      <button data-shape="plane" class="sb3d-tool"><span>▱</span>Plane</button>
+      <div class="sb3d-help">Tip: drag to orbit · scroll to zoom · click a shape to select it.</div>
+    </aside>
+    <main class="sb3d-view">
+      <div id="sb3d-canvas-wrap"><div class="sb3d-empty" id="sb3d-empty">Your 3D workspace<br><small>Add a shape to get started</small></div></div>
+      <div class="sb3d-view-label">PERSPECTIVE <span>·</span> REAL-TIME VIEW</div>
+      <div class="sb3d-view-controls">
+        <button id="sb3d-home" title="Reset camera">⌂</button>
+        <button id="sb3d-grid" title="Toggle grid">▦</button>
+      </div>
+      <div class="sb3d-hint" id="sb3d-hint">Select a shape to edit its properties</div>
+    </main>
+    <aside class="sb3d-inspector">
+      <div class="sb3d-inspector-head"><b>Scene</b><span id="sb3d-count">0 objects</span></div>
+      <div id="sb3d-objects" class="sb3d-objects"><div class="sb3d-no-objects">No objects yet</div></div>
+      <div class="sb3d-divider"></div>
+      <div class="sb3d-inspector-head"><b>Properties</b><span id="sb3d-selected-name">Nothing selected</span></div>
+      <div id="sb3d-properties" class="sb3d-properties">
+        <div class="sb3d-no-objects">Choose an object from the scene or add a shape.</div>
+      </div>
+      <div class="sb3d-actions">
+        <button id="sb3d-duplicate" class="sb3d-btn" disabled>Duplicate</button>
+        <button id="sb3d-delete" class="sb3d-btn danger" disabled>Delete</button>
+      </div>
+    </aside>
+  </div>
+  <footer class="sb3d-footer"><span>SlateBoard 3D Studio</span><span>Made for learning, creating & exploring</span></footer>
+</section>
+<style>
+#sb3d[hidden]{display:none!important}
+#sb3d{position:fixed;inset:0;z-index:20000;background:#10131b;color:#e7eaf2;font:13px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+#sb3d *{box-sizing:border-box}
+.sb3d-top{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #303644;background:#171b25}
+.sb3d-brand{display:flex;align-items:center;gap:10px}.sb3d-brand b{display:block;font-size:14px}.sb3d-brand small{display:block;color:#9aa4b5;font-size:11px}
+.sb3d-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#06b6d4);display:grid;place-items:center;font-size:22px;color:white}
+.sb3d-top-actions{display:flex;align-items:center;gap:9px}.sb3d-status{color:#aeb8c8;font-size:11px;margin-right:8px}.sb3d-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:6px}
+.sb3d-btn{border:1px solid #41495a;border-radius:8px;padding:8px 11px;background:#242a37;color:#e8edf7;font:600 11px system-ui;cursor:pointer}
+.sb3d-btn:hover:not(:disabled){background:#343d4e}.sb3d-btn:disabled{opacity:.35;cursor:not-allowed}.sb3d-btn.primary{background:#5965df;border-color:#6874ef;color:white}.sb3d-btn.danger{color:#ff9b9b}
+.sb3d-layout{min-height:0;flex:1;display:grid;grid-template-columns:158px minmax(0,1fr) 258px}
+.sb3d-tools,.sb3d-inspector{background:#191e29;padding:15px 12px;overflow:auto}
+.sb3d-tools{border-right:1px solid #303644}.sb3d-inspector{border-left:1px solid #303644}
+.sb3d-panel-title{font-size:9px;letter-spacing:1.3px;color:#8490a4;font-weight:800;margin:2px 5px 12px}
+.sb3d-tool{width:100%;display:flex;align-items:center;gap:11px;padding:10px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:#dce2ed;text-align:left;font:600 12px system-ui;cursor:pointer}
+.sb3d-tool:hover{background:#252d3b;border-color:#394456}.sb3d-tool span{width:24px;text-align:center;font-size:16px;color:#9ba8ff}
+.sb3d-help{margin:20px 5px 0;color:#8792a5;font-size:10px;line-height:1.6}
+.sb3d-view{position:relative;min-width:0;min-height:0;background:#20242d;overflow:hidden}
+#sb3d-canvas-wrap{position:absolute;inset:0}#sb3d-canvas-wrap canvas{display:block;width:100%;height:100%;outline:none}
+.sb3d-empty{position:absolute;z-index:1;inset:0;display:grid;place-content:center;text-align:center;color:#c4cbe0;font-size:17px;font-weight:650;pointer-events:none;line-height:2}
+.sb3d-empty small{font-size:12px;color:#8994a8;font-weight:400}
+.sb3d-view-label{position:absolute;top:14px;left:16px;color:#9da8bb;font-size:9px;letter-spacing:1.2px;pointer-events:none}.sb3d-view-label span{color:#6674ef}
+.sb3d-view-controls{position:absolute;right:14px;top:12px;display:flex;gap:6px}.sb3d-view-controls button{width:31px;height:31px;border:1px solid #4a5362;border-radius:8px;background:#171d29d9;color:#e5eaf4;cursor:pointer}
+.sb3d-hint{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);background:#151b27dc;border:1px solid #3a4353;color:#aeb9cc;padding:7px 12px;border-radius:20px;font-size:10px;white-space:nowrap;pointer-events:none}
+.sb3d-inspector-head{display:flex;align-items:center;justify-content:space-between;margin:1px 2px 11px}.sb3d-inspector-head b{font-size:12px}.sb3d-inspector-head span{font-size:10px;color:#8e9aae}
+.sb3d-objects{display:flex;flex-direction:column;gap:4px;max-height:34%;overflow:auto}.sb3d-object-row{display:flex;align-items:center;gap:8px;text-align:left;width:100%;padding:8px;border-radius:7px;border:1px solid transparent;background:transparent;color:#d9e0ed;font:11px system-ui;cursor:pointer}.sb3d-object-row.active{background:#303b59;border-color:#5668a4}.sb3d-object-dot{width:9px;height:9px;border-radius:3px;flex:none}
+.sb3d-no-objects{padding:12px 5px;color:#7f8a9d;font-size:11px;line-height:1.6}
+.sb3d-divider{height:1px;background:#343b49;margin:14px 0}
+.sb3d-properties{display:grid;gap:12px}.sb3d-field label{display:flex;justify-content:space-between;color:#aab4c5;font-size:10px;margin-bottom:6px}.sb3d-field output{color:#e5e9f2;font-variant-numeric:tabular-nums}
+.sb3d-field input[type=range]{width:100%;accent-color:#7b83f6}.sb3d-field input[type=color]{width:100%;height:30px;border:1px solid #454e60;border-radius:7px;background:#252b38;padding:3px}
+.sb3d-field select{width:100%;background:#252b38;color:#e7eaf2;border:1px solid #454e60;border-radius:7px;padding:7px}
+.sb3d-axis-title{font-size:9px;color:#8490a4;letter-spacing:1px;margin:2px 0 -4px}.sb3d-actions{display:flex;gap:7px;margin-top:15px}.sb3d-actions button{flex:1}
+.sb3d-footer{height:28px;flex:none;border-top:1px solid #303644;background:#171b25;color:#788499;display:flex;justify-content:space-between;align-items:center;padding:0 15px;font-size:9px}
+@media(max-width:760px){.sb3d-layout{grid-template-columns:76px minmax(0,1fr)}.sb3d-tools{padding:10px 5px}.sb3d-panel-title{font-size:8px;margin-left:3px}.sb3d-tool{flex-direction:column;gap:3px;padding:9px 2px;font-size:9px}.sb3d-tool span{font-size:17px}.sb3d-help{display:none}.sb3d-inspector{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-left:0;border-top:1px solid #303644;max-height:210px}.sb3d-inspector-head:nth-of-type(2){grid-column:2}.sb3d-objects{max-height:110px}.sb3d-properties{max-height:130px;overflow:auto}.sb3d-divider{display:none}.sb3d-actions{grid-column:1/-1;margin-top:0}.sb3d-status{display:none}.sb3d-top{padding:0 9px}.sb3d-close-text{display:none}.sb3d-footer{font-size:8px}}
+@media(max-width:420px){.sb3d-layout{grid-template-columns:62px minmax(0,1fr)}.sb3d-inspector{padding:9px}.sb3d-brand small{font-size:9px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+ const openBtn=document.getElementById('sb3d-open'), panel=document.getElementById('sb3d');
+ const closeBtn=document.getElementById('sb3d-close'), wrap=document.getElementById('sb3d-canvas-wrap');
+ let renderer,scene,camera,controls,raycaster,mouse,selected=null,grid,raf=0,objects=[],initialized=false;
+ const $=id=>document.getElementById(id);
+ const names={box:'Cube',sphere:'Sphere',cylinder:'Cylinder',cone:'Cone',torus:'Torus',plane:'Plane'};
+ function enter(){panel.hidden=false;document.body.classList.add('sb3d-active');if(!initialized){init();initialized=true;}else resize();if(renderer)renderer.setAnimationLoop(draw);}
+ function leave(){panel.hidden=true;document.body.classList.remove('sb3d-active');if(renderer)renderer.setAnimationLoop(null);}
+ openBtn.addEventListener('click',enter);closeBtn.addEventListener('click',leave);
+ function init(){
+   if(!window.THREE){wrap.innerHTML='<div class="sb3d-empty">3D engine could not load<br><small>Check your internet connection and reload.</small></div>';return;}
+   if(!THREE.OrbitControls){wrap.innerHTML='<div class="sb3d-empty">Camera controls could not load<br><small>Reload the page to try again.</small></div>';return;}
+   scene=new THREE.Scene();scene.background=new THREE.Color(0x20242d);
+   camera=new THREE.PerspectiveCamera(48,1,.1,1000);camera.position.set(7,6,9);
+   renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;wrap.appendChild(renderer.domElement);
+   controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0.7,0);
+   scene.add(new THREE.HemisphereLight(0xffffff,0x596070,2));
+   const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(5,9,6);key.castShadow=true;scene.add(key);
+   const fill=new THREE.DirectionalLight(0x9baeff,.65);fill.position.set(-6,3,-4);scene.add(fill);
+   grid=new THREE.GridHelper(24,24,0x687184,0x3d4553);scene.add(grid);
+   const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.12}));floor.rotation.x=-Math.PI/2;floor.position.y=-.015;floor.receiveShadow=true;scene.add(floor);
+   raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+   renderer.domElement.addEventListener('pointerdown',pick);
+   window.addEventListener('resize',resize);
+   $('sb3d-empty').style.display='none';resize();renderer.setAnimationLoop(draw);
+ }
+ function resize(){if(!renderer||panel.hidden)return;const r=wrap.getBoundingClientRect();if(!r.width||!r.height)return;camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height,false);}
+ function draw(){if(!renderer)return;controls.update();renderer.render(scene,camera);}
+ function geometry(type){switch(type){case'box':return new THREE.BoxGeometry(1.5,1.5,1.5);case'sphere':return new THREE.SphereGeometry(.85,40,28);case'cylinder':return new THREE.CylinderGeometry(.7,.7,1.6,40);case'cone':return new THREE.ConeGeometry(.85,1.7,40);case'torus':return new THREE.TorusGeometry(.7,.24,18,56);case'plane':return new THREE.BoxGeometry(2,.08,2);}}
+ function addShape(type,source){
+   if(!scene)return;const colors=['#818cf8','#38bdf8','#34d399','#f59e0b','#f472b6','#c084fc'];
+   const material=new THREE.MeshStandardMaterial({color:colors[objects.length%colors.length],roughness:.48,metalness:.08});
+   const mesh=new THREE.Mesh(geometry(type),material);mesh.name=names[type];mesh.position.set((objects.length%3-1)*1.7,.85,Math.floor(objects.length/3)*1.7);
+   mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData.kind=type;scene.add(mesh);objects.push(mesh);select(mesh);renderObjects();
+ }
+ function pick(e){if(!renderer)return;const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(objects,false);select(hits.length?hits[0].object:null);}
+ function select(obj){selected=obj;renderObjects();renderProperties();$('sb3d-hint').textContent=obj?'Editing '+obj.name:'Select a shape to edit its properties';$('sb3d-selected-name').textContent=obj?obj.name:'Nothing selected';$('sb3d-duplicate').disabled=!obj;$('sb3d-delete').disabled=!obj;}
+ function renderObjects(){const list=$('sb3d-objects');list.innerHTML='';$('sb3d-count').textContent=objects.length+' object'+(objects.length===1?'':'s');if(!objects.length){list.innerHTML='<div class="sb3d-no-objects">No objects yet</div>';return;}objects.forEach((o,i)=>{const b=document.createElement('button');b.className='sb3d-object-row'+(o===selected?' active':'');const dot=document.createElement('i');dot.className='sb3d-object-dot';dot.style.background='#'+o.material.color.getHexString();const label=document.createElement('span');label.textContent=o.name+' '+(i+1);b.append(dot,label);b.onclick=()=>select(o);list.append(b);});}
+ function field(label,axis,min,max,step,value,callback){const box=document.createElement('div');box.className='sb3d-field';const l=document.createElement('label'),name=document.createElement('span'),out=document.createElement('output'),input=document.createElement('input');name.textContent=label;out.textContent=Number(value).toFixed(2);input.type='range';input.min=min;input.max=max;input.step=step;input.value=value;input.addEventListener('input',()=>{const v=Number(input.value);out.textContent=v.toFixed(2);callback(v);});l.append(name,out);box.append(l,input);return box;}
+ function renderProperties(){const root=$('sb3d-properties');root.innerHTML='';if(!selected){root.innerHTML='<div class="sb3d-no-objects">Choose an object from the scene or add a shape.</div>';return;}
+ const color=document.createElement('div');color.className='sb3d-field';const lab=document.createElement('label');lab.textContent='Object colour';const inp=document.createElement('input');inp.type='color';inp.value='#'+selected.material.color.getHexString();inp.oninput=()=>{selected.material.color.set(inp.value);renderObjects();};color.append(lab,inp);root.append(color);
+ const section=t=>{const d=document.createElement('div');d.className='sb3d-axis-title';d.textContent=t;root.append(d);};
+ section('POSITION');['x','y','z'].forEach(a=>root.append(field(a.toUpperCase(),a,-5,5,.1,selected.position[a],v=>selected.position[a]=v)));
+ section('ROTATION');['x','y','z'].forEach(a=>root.append(field(a.toUpperCase(),a,0,6.28,.05,selected.rotation[a],v=>selected.rotation[a]=v)));
+ section('SIZE');root.append(field('Scale','scale',.2,2.5,.05,selected.scale.x,v=>selected.scale.setScalar(v)));
+ const mat=document.createElement('div');mat.className='sb3d-field';const ml=document.createElement('label');ml.textContent='Surface';const sel=document.createElement('select');[['standard','Standard'],['matte','Matte'],['metal','Metallic']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o);});sel.value=selected.material.metalness>.5?'metal':selected.material.roughness>.8?'matte':'standard';sel.onchange=()=>{selected.material.metalness=sel.value==='metal'?.8:.05;selected.material.roughness=sel.value==='matte'?.95:.42;};mat.append(ml,sel);root.append(mat);
+ }
+ document.querySelectorAll('#sb3d [data-shape]').forEach(b=>b.addEventListener('click',()=>addShape(b.dataset.shape)));
+ $('sb3d-delete').onclick=()=>{if(!selected)return;scene.remove(selected);selected.geometry.dispose();selected.material.dispose();objects=objects.filter(o=>o!==selected);select(null);};
+ $('sb3d-duplicate').onclick=()=>{if(!selected)return;const copy=selected.clone();copy.position.x+=1;copy.name=selected.name;scene.add(copy);objects.push(copy);select(copy);};
+ $('sb3d-home').onclick=()=>{camera.position.set(7,6,9);controls.target.set(0,.7,0);controls.update();};
+ $('sb3d-grid').onclick=()=>{grid.visible=!grid.visible;};
+ $('sb3d-export').onclick=()=>{if(!renderer)return;renderer.render(scene,camera);const a=document.createElement('a');a.download='slateboard-3d-scene.png';a.href=renderer.domElement.toDataURL('image/png');a.click();};
+ document.addEventListener('keydown',e=>{if(panel.hidden)return;if(e.key==='Escape')leave();if((e.key==='Delete'||e.key==='Backspace')&&selected&& !/INPUT|SELECT/.test(e.target.tagName))$('sb3d-delete').click();});
+})();
+</script>
+
 </body>
 </html>
