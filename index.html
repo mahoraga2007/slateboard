@@ -1025,6 +1025,12 @@
       <button type="button" class="s3d-preset" data-s3d-preset="rocket">Silo / Rocket (Cone + Cyl)</button>
       <button type="button" class="s3d-preset" data-s3d-preset="capsule">Capsule (Hemi + Cyl + Hemi)</button>
       <button type="button" class="s3d-preset" data-s3d-preset="house">House (Pyramid + Cube)</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="hemicube">Hemisphere on Cube</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="tank">Hemisphere + Cylinder</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="scoopcube">Cube − Hemisphere</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="birdbath">Bird Bath (Cyl − Hemi)</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="scoopends">Cylinder − 2 Hemispheres</button>
+      <button type="button" class="s3d-preset" data-s3d-preset="conecavity">Cylinder − Cone</button>
     </div>
     <div class="text-[10.5px] leading-snug pt-1.5 border-t" style="border-color: var(--ui-border); color: var(--ui-muted);">
       Tip: Select <strong>2+ 3D shapes</strong> (Shift+Click) &rarr; click <strong>Merge 3D</strong> to combine them, or click <strong>+ Merge</strong> on any shape.
@@ -2148,11 +2154,25 @@
       return it;
     }
 
+    // Class 10 textbook combinations: [title, colour, [kind, dims, op, flip]...]
+    const CLASS10_PRESETS = {
+      hemicube:   ['Hemisphere on Cube', '#d97706', ['hemisphere', { r: 3.5 }], ['cube', { a: 7 }]],
+      tank:       ['Hemisphere + Cylinder', '#0891b2', ['hemisphere', { r: 3.5 }], ['cylinder', { r: 3.5, h: 8 }]],
+      scoopcube:  ['Cube with Hemisphere Cut Out', '#dc2626', ['cube', { a: 7 }], ['hemisphere', { r: 3.5 }, 'hollow', true]],
+      birdbath:   ['Bird Bath', '#059669', ['cylinder', { r: 30, h: 145 }], ['hemisphere', { r: 30 }, 'hollow', true]],
+      scoopends:  ['Cylinder, Hemispheres Scooped Out', '#7c3aed', ['cylinder', { r: 3.5, h: 10 }], ['hemisphere', { r: 3.5 }, 'hollow', true], ['hemisphere', { r: 3.5 }, 'hollow', false]],
+      conecavity: ['Cylinder with Cone Cut Out', '#2563eb', ['cylinder', { r: 0.7, h: 2.4 }], ['cone', { r: 0.7, h: 2.4 }, 'hollow', true]],
+    };
+
     function createSolid3DPreset(presetKey, opts = {}) {
       let title = 'Merged 3D Solid';
       let parts = [];
       let color = '#2563eb';
-      if (presetKey === 'icecream') {
+      if (CLASS10_PRESETS[presetKey]) {
+        const [name, col, ...list] = CLASS10_PRESETS[presetKey];
+        title = name; color = col;
+        parts = list.map(([kind, dims, op = 'add', flip = false]) => ({ id: uid('sp'), kind, dims: { ...dims }, op, flip }));
+      } else if (presetKey === 'icecream') {
         title = 'Ice Cream Cone';
         color = '#d97706';
         parts = [
