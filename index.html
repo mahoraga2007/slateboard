@@ -189,6 +189,12 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    #page-controls { flex-shrink: 0; }
+    #page-controls .seg-btn { font-size: 15px; line-height: 1; min-width: 25px; }
+    @media (max-width: 640px) {
+      #board-title-input { width: 88px !important; }
+      #page-controls .seg-btn { min-width: 24px; padding-left: 5px !important; padding-right: 5px !important; }
+    }
     #board-canvas {
       position: fixed;
       inset: 0;
@@ -677,6 +683,13 @@
       <input id="board-title-input" type="text" value="My Whiteboard" aria-label="Board title"
         class="bg-transparent border-0 outline-none text-[13px] font-semibold px-1.5 py-1 rounded-lg hover:bg-black/5 focus:bg-black/5 w-[148px] min-w-0 truncate"
         style="color: var(--ui-text);" />
+      <div id="page-controls" class="flex items-center gap-0.5" aria-label="Whiteboard pages">
+        <button id="page-prev" class="seg-btn !px-2 !py-1" title="Previous page" aria-label="Previous page">‹</button>
+        <span id="page-indicator" class="text-[11px] font-semibold tabular-nums whitespace-nowrap px-1" style="color:var(--ui-muted);min-width:34px;text-align:center">1 / 1</span>
+        <button id="page-next" class="seg-btn !px-2 !py-1" title="Next page" aria-label="Next page">›</button>
+        <button id="page-add" class="seg-btn !px-2 !py-1" title="Add page" aria-label="Add page">＋</button>
+        <button id="page-delete" class="seg-btn !px-2 !py-1" title="Delete current page" aria-label="Delete current page">×</button>
+      </div>
       <div class="divider-v hide-xs"></div>
       <button id="btn-undo" class="tool-btn !w-8 !h-8" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
@@ -862,6 +875,11 @@
             </span>
             <span id="live-latency" class="text-[11px] font-mono tabular-nums" style="color: var(--ui-muted);">Offline</span>
           </div>
+          <label for="toggle-toast-notifications" class="flex items-center justify-between gap-2 px-1 py-2 mb-2 rounded-lg cursor-pointer" style="color: var(--ui-text);">
+            <span class="text-xs font-medium">Show pop-up notifications</span>
+            <input id="toggle-toast-notifications" type="checkbox" checked
+              style="width:16px;height:16px;accent-color:#2563eb;cursor:pointer;" />
+          </label>
 
           <!-- Setup view (when not in a room) -->
           <div id="live-setup-view" class="space-y-0.5">
@@ -1245,6 +1263,8 @@
     let historyIdx = -1;
     let imageCache = new Map(); // id -> HTMLImageElement
     let idSeq = 1;
+    let boardPages = [{ id: 'page-1', name: 'Page 1', items: [], geoTools: [], camera: { x: 0, y: 0, zoom: 1 } }];
+    let activePageIndex = 0;
 
     // Live interaction state
     let pointer = { sx: 0, sy: 0, wx: 0, wy: 0, down: false, button: 0 };
@@ -1302,7 +1322,22 @@
       return state.snapToGrid ? Math.round(v / step) * step : v;
     }
 
+    const toastNotificationsToggle = document.getElementById('toggle-toast-notifications');
+    let toastNotificationsEnabled = localStorage.getItem('slateboard-toast-notifications') !== 'off';
+    if (toastNotificationsToggle) {
+      toastNotificationsToggle.checked = toastNotificationsEnabled;
+      toastNotificationsToggle.addEventListener('change', () => {
+        toastNotificationsEnabled = toastNotificationsToggle.checked;
+        localStorage.setItem('slateboard-toast-notifications', toastNotificationsEnabled ? 'on' : 'off');
+        if (!toastNotificationsEnabled) {
+          clearTimeout(toastTimer);
+          toastEl.classList.remove('show');
+        }
+      });
+    }
+
     function showToast(msg) {
+      if (!toastNotificationsEnabled) return;
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
@@ -1378,6 +1413,8 @@
             camera: state.camera,
             items: state.items,
             geoTools: state.geoTools,
+            pages: boardPages.map((page, index) => index === activePageIndex ? ({ ...page, items: cloneItems(state.items), geoTools: cloneItems(state.geoTools), camera: { ...state.camera } }) : page),
+            activePageIndex,
           }));
           storageQuotaWarned = false;
         } catch (err) {
@@ -1387,6 +1424,56 @@
           }
         }
       }, 300);
+    }
+
+    function saveActivePage() {
+      if (!boardPages[activePageIndex]) return;
+      boardPages[activePageIndex] = { ...boardPages[activePageIndex], items: cloneItems(state.items), geoTools: cloneItems(state.geoTools), camera: { ...state.camera } };
+    }
+
+    function updatePageUI() {
+      const indicator = document.getElementById('page-indicator');
+      if (indicator) indicator.textContent = `${activePageIndex + 1} / ${boardPages.length}`;
+      const prev = document.getElementById('page-prev'), next = document.getElementById('page-next'), del = document.getElementById('page-delete');
+      if (prev) prev.disabled = activePageIndex === 0;
+      if (next) next.disabled = activePageIndex >= boardPages.length - 1;
+      if (del) del.disabled = boardPages.length <= 1;
+    }
+
+    function switchBoardPage(index) {
+      if (index < 0 || index >= boardPages.length || index === activePageIndex) return;
+      commitEditor();
+      saveActivePage();
+      activePageIndex = index;
+      const page = boardPages[activePageIndex];
+      state.items = cloneItems(page.items || []);
+      state.geoTools = cloneItems(page.geoTools || []);
+      state.camera = { ...(page.camera || { x: 0, y: 0, zoom: 1 }) };
+      selectedIds.clear(); activeGeoId = null; imageCache.clear(); preloadImages();
+      history = [JSON.stringify({ items: state.items })]; historyIdx = 0;
+      updateUndoRedoUI(); updatePropsBar(); updatePageUI(); updateZoomUI(); requestRender(); scheduleSave();
+    }
+
+    function addBoardPage() {
+      commitEditor(); saveActivePage();
+      const n = boardPages.length + 1;
+      boardPages.push({ id: uid('page'), name: `Page ${n}`, items: [], geoTools: [], camera: { x: 0, y: 0, zoom: 1 } });
+      switchBoardPage(boardPages.length - 1);
+      showToast(`Page ${boardPages.length} added`);
+    }
+
+    function deleteBoardPage() {
+      if (boardPages.length <= 1) return;
+      if (!confirm(`Delete page ${activePageIndex + 1}? This cannot be undone.`)) return;
+      boardPages.splice(activePageIndex, 1);
+      activePageIndex = Math.min(activePageIndex, boardPages.length - 1);
+      const page = boardPages[activePageIndex];
+      state.items = cloneItems(page.items || []); state.geoTools = cloneItems(page.geoTools || []);
+      state.camera = { ...(page.camera || { x: 0, y: 0, zoom: 1 }) };
+      selectedIds.clear(); activeGeoId = null; imageCache.clear(); preloadImages();
+      history = [JSON.stringify({ items: state.items })]; historyIdx = 0;
+      updateUndoRedoUI(); updatePropsBar(); updatePageUI(); updateZoomUI(); requestRender(); scheduleSave();
+      showToast('Page deleted');
     }
 
     function escapeHtml(s) {
@@ -1453,6 +1540,15 @@
             state.camera = d.camera || { x: 0, y: 0, zoom: 1 };
             state.items = d.items;
             state.geoTools = Array.isArray(d.geoTools) ? d.geoTools : [];
+            if (Array.isArray(d.pages) && d.pages.length) {
+              boardPages = d.pages.map((page, i) => ({ id: page.id || `page-${i+1}`, name: page.name || `Page ${i+1}`, items: Array.isArray(page.items) ? page.items : [], geoTools: Array.isArray(page.geoTools) ? page.geoTools : [], camera: page.camera || { x: 0, y: 0, zoom: 1 } }));
+              activePageIndex = clamp(Number(d.activePageIndex) || 0, 0, boardPages.length - 1);
+              const active = boardPages[activePageIndex];
+              state.items = cloneItems(active.items); state.geoTools = cloneItems(active.geoTools); state.camera = { ...active.camera };
+            } else {
+              boardPages = [{ id: 'page-1', name: 'Page 1', items: cloneItems(state.items), geoTools: cloneItems(state.geoTools), camera: { ...state.camera } }];
+              activePageIndex = 0;
+            }
             loaded = true;
           }
         }
@@ -1468,8 +1564,10 @@
         }
         state.items = createStarterBoard();
       }
+      if (!loaded) boardPages[0] = { ...boardPages[0], items: cloneItems(state.items), geoTools: cloneItems(state.geoTools), camera: { ...state.camera } };
       titleInput.value = state.title;
       document.getElementById('chk-snap-grid').checked = state.snapToGrid;
+      updatePageUI();
       applySurfaceTheme();
       preloadImages();
       updateGridUI();
@@ -6044,6 +6142,10 @@
 
     document.getElementById('btn-undo').addEventListener('click', undo);
     document.getElementById('btn-redo').addEventListener('click', redo);
+    document.getElementById('page-prev').addEventListener('click', () => switchBoardPage(activePageIndex - 1));
+    document.getElementById('page-next').addEventListener('click', () => switchBoardPage(activePageIndex + 1));
+    document.getElementById('page-add').addEventListener('click', addBoardPage);
+    document.getElementById('page-delete').addEventListener('click', deleteBoardPage);
     titleInput.addEventListener('input', () => { state.title = titleInput.value; scheduleSave(); if (typeof broadcastMeta === 'function') broadcastMeta(); });
 
     // Toolbar: page 1 = tools, page 2 = extras; undo/redo stay on both
