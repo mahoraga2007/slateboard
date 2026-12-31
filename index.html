@@ -723,6 +723,22 @@
               </svg>
               <span>Blank</span>
             </button>
+            <button data-grid="football" class="grid-opt seg-btn !flex-col !py-2 !gap-1.5 border border-transparent">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5" width="20" height="14"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Football</span>
+            </button>
+            <button data-grid="badminton" class="grid-opt seg-btn !flex-col !py-2 !gap-1.5 border border-transparent">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5" width="20" height="14"/><path d="M12 5v14M7 5v14M17 5v14M2 12h5M17 12h5"/></svg>
+              <span>Badminton</span>
+            </button>
+            <button data-grid="basketball" class="grid-opt seg-btn !flex-col !py-2 !gap-1.5 border border-transparent">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="5" width="20" height="14"/><path d="M12 5v14M2 9a3 3 0 0 1 0 6M22 9a3 3 0 0 0 0 6"/><circle cx="12" cy="12" r="2.5"/></svg>
+              <span>Basketball</span>
+            </button>
+            <button data-grid="bedwars" class="grid-opt seg-btn !flex-col !py-2 !gap-1.5 border border-transparent">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="9" y="9" width="6" height="6"/><rect x="9.5" y="2" width="5" height="4"/><rect x="9.5" y="18" width="5" height="4"/><rect x="2" y="9.5" width="4" height="5"/><rect x="18" y="9.5" width="4" height="5"/></svg>
+              <span>Bed Wars</span>
+            </button>
           </div>
           <div class="text-xs font-semibold mb-2" style="color: var(--ui-muted);">Board surface</div>
           <div class="grid grid-cols-4 gap-1.5 mb-2.5">
@@ -1302,6 +1318,7 @@
     }
 
     function pushHistory() {
+      pruneMindLinks();
       const snap = JSON.stringify({ items: state.items });
       if (historyIdx >= 0 && history[historyIdx] === snap) return;
       history = history.slice(0, historyIdx + 1);
@@ -1474,13 +1491,15 @@
     }
 
     function updateGridUI() {
-      const label = state.grid === 'dots' ? 'Dots' : state.grid === 'graph' ? 'Graph' : 'Blank';
+      const label = FIELDS[state.grid] ? FIELDS[state.grid].label : state.grid === 'dots' ? 'Dots' : state.grid === 'graph' ? 'Graph' : 'Blank';
       document.getElementById('bg-label').textContent = label;
       const svg = document.getElementById('bg-icon-svg');
       if (state.grid === 'dots') {
         svg.innerHTML = `<circle cx="5" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="19" cy="5" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="19" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/><circle cx="19" cy="19" r="1.3" fill="currentColor"/>`;
       } else if (state.grid === 'graph') {
         svg.innerHTML = `<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" opacity="0.7"/>`;
+      } else if (FIELDS[state.grid]) {
+        svg.innerHTML = document.querySelector(`.grid-opt[data-grid="${state.grid}"] svg`).innerHTML;
       } else {
         svg.innerHTML = `<rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 3"/>`;
       }
@@ -1532,7 +1551,12 @@
         tool = { id: uid('geo'), type: 'compass', x: c.x + 210, y: c.y - 30, angle: -Math.PI / 5, radius: 110 };
       }
       if (tool) {
+        if (tool.type !== 'compass') {
+          const k = geoScaleNow();
+          tool.x = c.x + (tool.x - c.x) * k; tool.y = c.y + (tool.y - c.y) * k;
+        }
         state.geoTools.push(tool);
+        applyGeoScale();
         activeGeoId = tool.id;
         updateGeoBadge();
         requestRender();
@@ -1668,64 +1692,70 @@
 
     // Geometry Tool Hit Testing
     function hitTestGeoHandle(wx, wy) {
-      const hr = 16 / state.camera.zoom;
+      applyGeoScale();
       for (let i = state.geoTools.length - 1; i >= 0; i--) {
-        const g = state.geoTools[i];
+        const real = state.geoTools[i], k = real.k || 1, g = geoVirtual(real);
+        const h0 = hitGeoOne(g, real.x + (wx - real.x) / k, real.y + (wy - real.y) / k, 16 / (state.camera.zoom * k), state.camera.zoom * k);
+        if (h0) return { g: real, kind: h0 };
+      }
+      return null;
+    }
+
+    function hitGeoOne(g, wx, wy, hr, zk) {
         if (g.type === 'ruler') {
           const closeP = rotatePt(g.length - 18, 18, g.angle);
-          if (dist(wx, wy, g.x + closeP.x, g.y + closeP.y) < hr) return { g, kind: 'close' };
+          if (dist(wx, wy, g.x + closeP.x, g.y + closeP.y) < hr) return 'close';
           const rotP = rotatePt(g.length + 22, g.height / 2, g.angle);
-          if (dist(wx, wy, g.x + rotP.x, g.y + rotP.y) < hr * 1.15) return { g, kind: 'rotate' };
+          if (dist(wx, wy, g.x + rotP.x, g.y + rotP.y) < hr * 1.15) return 'rotate';
           const resP = rotatePt(g.length, g.height - 14, g.angle);
-          if (dist(wx, wy, g.x + resP.x, g.y + resP.y) < hr) return { g, kind: 'resize' };
+          if (dist(wx, wy, g.x + resP.x, g.y + resP.y) < hr) return 'resize';
           const loc = invRotatePt(wx - g.x, wy - g.y, g.angle);
           if (loc.lx >= -6 && loc.lx <= g.length + 6 && loc.ly >= -4 && loc.ly <= g.height + 6) {
-            return { g, kind: 'move' };
+            return 'move';
           }
         } else if (g.type === 'protractor') {
           const closeP = rotatePt(g.radius - 18, -18, g.angle);
-          if (dist(wx, wy, g.x + closeP.x, g.y + closeP.y) < hr) return { g, kind: 'close' };
+          if (dist(wx, wy, g.x + closeP.x, g.y + closeP.y) < hr) return 'close';
           const rotP = rotatePt(g.radius + 24, 0, g.angle);
-          if (dist(wx, wy, g.x + rotP.x, g.y + rotP.y) < hr * 1.15) return { g, kind: 'rotate' };
+          if (dist(wx, wy, g.x + rotP.x, g.y + rotP.y) < hr * 1.15) return 'rotate';
           // Interactive angle sightline arm handle
           const armA = g.angle - rad(g.armDeg);
           const armP = { x: g.x + Math.cos(armA) * (g.radius + 2), y: g.y + Math.sin(armA) * (g.radius + 2) };
-          if (dist(wx, wy, armP.x, armP.y) < hr * 1.2) return { g, kind: 'arm' };
+          if (dist(wx, wy, armP.x, armP.y) < hr * 1.2) return 'arm';
           const loc = invRotatePt(wx - g.x, wy - g.y, g.angle);
           if (loc.ly <= 14 && loc.ly >= -g.radius - 6 && Math.hypot(loc.lx, loc.ly) <= g.radius + 8) {
-            return { g, kind: 'move' };
+            return 'move';
           }
         } else if (g.type === 'set45' || g.type === 'set30') {
           const w = g.type === 'set45' ? g.size : g.size * Math.tan(rad(30));
           const h = g.size;
           const rotP = rotatePt(w + 18, 0, g.angle);
-          if (dist(wx, wy, g.x + rotP.x, g.y + rotP.y) < hr * 1.15) return { g, kind: 'rotate' };
+          if (dist(wx, wy, g.x + rotP.x, g.y + rotP.y) < hr * 1.15) return 'rotate';
           const closeP = rotatePt(22, -h + 52, g.angle);
-          if (dist(wx, wy, g.x + closeP.x, g.y + closeP.y) < hr) return { g, kind: 'close' };
+          if (dist(wx, wy, g.x + closeP.x, g.y + closeP.y) < hr) return 'close';
           const loc = invRotatePt(wx - g.x, wy - g.y, g.angle);
           // Inside right triangle (0,0)-(w,0)-(0,-h)
           if (loc.lx >= -6 && loc.ly <= 6 && (loc.lx / w + (-loc.ly) / h) <= 1.04) {
-            return { g, kind: 'move' };
+            return 'move';
           }
         } else if (g.type === 'compass') {
           const tip = { x: g.x + Math.cos(g.angle) * g.radius, y: g.y + Math.sin(g.angle) * g.radius };
           // Radius adjustment handle (halfway along bottom leg)
           const radH = { x: g.x + Math.cos(g.angle) * (g.radius * 0.56), y: g.y + Math.sin(g.angle) * (g.radius * 0.56) };
-          if (dist(wx, wy, tip.x, tip.y) < hr * 1.35) return { g, kind: 'compass-sweep' };
-          if (dist(wx, wy, radH.x, radH.y) < hr * 1.15) return { g, kind: 'compass-radius' };
+          if (dist(wx, wy, tip.x, tip.y) < hr * 1.35) return 'compass-sweep';
+          if (dist(wx, wy, radH.x, radH.y) < hr * 1.15) return 'compass-radius';
           // Pivot needle moves the compass
-          if (dist(wx, wy, g.x, g.y) < hr * 1.35) return { g, kind: 'move' };
+          if (dist(wx, wy, g.x, g.y) < hr * 1.35) return 'move';
           // Compass hinge top moves it too
           const dx = tip.x - g.x, dy = tip.y - g.y;
           const len = Math.max(1, Math.hypot(dx, dy));
           const nx = dy / len, ny = -dx / len; // normal upward visually
           const hx = (g.x + tip.x) / 2 + nx * (len * 0.55 + 50);
           const hy = (g.y + tip.y) / 2 + ny * (len * 0.55 + 50);
-          if (dist(wx, wy, hx, hy) < hr * 1.5) return { g, kind: 'move' };
-          if (distToSeg(wx, wy, g.x, g.y, hx, hy).dist < 12 / state.camera.zoom) return { g, kind: 'move' };
-          if (distToSeg(wx, wy, tip.x, tip.y, hx, hy).dist < 12 / state.camera.zoom) return { g, kind: 'compass-radius' };
+          if (dist(wx, wy, hx, hy) < hr * 1.5) return 'move';
+          if (distToSeg(wx, wy, g.x, g.y, hx, hy).dist < 12 / zk) return 'move';
+          if (distToSeg(wx, wy, tip.x, tip.y, hx, hy).dist < 12 / zk) return 'compass-radius';
         }
-      }
       return null;
     }
 
@@ -3222,6 +3252,99 @@
     }
 
     // RENDERING
+    // Tactical backgrounds: drawn in board units, centred on (0,0), so they zoom and pan with the board
+    const FIELDS = {
+      football:   { label: 'Football',   w: 1260, h: 816 },
+      badminton:  { label: 'Badminton',  w: 1206, h: 549 },
+      basketball: { label: 'Basketball', w: 1260, h: 675 },
+      bedwars:    { label: 'Bed Wars',   w: 1200, h: 1200 }
+    };
+
+    function drawField(c, kind, dark) {
+      const f = FIELDS[kind];
+      const W = f.w / 2, H = f.h / 2;
+      c.save();
+      c.strokeStyle = dark ? 'rgba(255,255,255,0.5)' : 'rgba(15,23,42,0.45)';
+      c.fillStyle = c.strokeStyle;
+      c.lineWidth = 3;
+      const line = (a, b, x, y) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); };
+      const box = (x, y, w, h) => c.strokeRect(x, y, w, h);
+      const arc = (x, y, r, a = 0, b = Math.PI * 2) => { c.beginPath(); c.arc(x, y, r, a, b); c.stroke(); };
+      const dot = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
+
+      if (kind === 'football') {          // 105 x 68 m, 12 units per metre
+        const m = 12;
+        box(-W, -H, f.w, f.h); line(0, -H, 0, H); arc(0, 0, 9.15 * m); dot(0, 0, 5);
+        for (const d of [-1, 1]) {
+          const edge = d * W;
+          box(Math.min(edge, edge - d * 16.5 * m), -20.16 * m, 16.5 * m, 40.32 * m);
+          box(Math.min(edge, edge - d * 5.5 * m), -9.16 * m, 5.5 * m, 18.32 * m);
+          box(Math.min(edge, edge + d * 2 * m), -3.66 * m, 2 * m, 7.32 * m);
+          const spot = edge - d * 11 * m, a = Math.acos(5.5 / 9.15);
+          dot(spot, 0, 4);
+          if (d < 0) arc(spot, 0, 9.15 * m, -a, a); else arc(spot, 0, 9.15 * m, Math.PI - a, Math.PI + a);
+          for (const v of [-1, 1]) {
+            const s0 = d < 0 ? (v < 0 ? 0 : 1.5 * Math.PI) : (v < 0 ? 0.5 * Math.PI : Math.PI);
+            arc(edge, v * H, m, s0, s0 + Math.PI / 2);
+          }
+        }
+      } else if (kind === 'badminton') {  // 13.4 x 6.1 m, 90 units per metre
+        const m = 90;
+        box(-W, -H, f.w, f.h);
+        for (const d of [-1, 1]) {
+          line(-W, d * (H - 0.46 * m), W, d * (H - 0.46 * m));   // singles side lines
+          line(d * 1.98 * m, -H, d * 1.98 * m, H);               // short service lines
+          line(d * (W - 0.76 * m), -H, d * (W - 0.76 * m), H);   // doubles long service lines
+          line(d * 1.98 * m, 0, d * W, 0);                       // centre lines
+        }
+        c.setLineDash([12, 8]); c.lineWidth = 5; line(0, -H - 24, 0, H + 24);  // net
+      } else if (kind === 'basketball') { // 28 x 15 m, 45 units per metre
+        const m = 45;
+        box(-W, -H, f.w, f.h); line(0, -H, 0, H); arc(0, 0, 1.8 * m);
+        for (const d of [-1, 1]) {
+          const edge = d * W, hoop = edge - d * 1.575 * m, ft = edge - d * 5.8 * m;
+          box(Math.min(edge, ft), -2.45 * m, 5.8 * m, 4.9 * m);
+          arc(ft, 0, 1.8 * m);
+          arc(hoop, 0, 0.23 * m);
+          line(edge - d * 1.2 * m, -0.9 * m, edge - d * 1.2 * m, 0.9 * m);  // backboard
+          const side = 6.6 * m, a = Math.asin(6.6 / 6.75), x = hoop - d * Math.cos(a) * 6.75 * m;
+          line(edge, -side, x, -side); line(edge, side, x, side);
+          if (d < 0) arc(hoop, 0, 6.75 * m, -a, a); else arc(hoop, 0, 6.75 * m, Math.PI - a, Math.PI + a);
+        }
+      } else if (kind === 'bedwars') {    // simple 4-team layout
+        c.font = '600 22px system-ui, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const island = (x, y, w, h, name, color) => {
+          c.save();
+          c.fillStyle = color; c.strokeStyle = color;
+          c.globalAlpha = 0.14; c.fillRect(x - w / 2, y - h / 2, w, h);
+          c.globalAlpha = 0.9; box(x - w / 2, y - h / 2, w, h);
+          c.fillText(name, x, y);
+          c.restore();
+        };
+        const teams = [[0, -480, 'Red', '#ef4444'], [480, 0, 'Blue', '#3b82f6'], [0, 480, 'Green', '#22c55e'], [-480, 0, 'Yellow', '#eab308']];
+        for (const [x, y, name, color] of teams) {
+          island(x, y, 220, 220, name, color);
+          c.save(); c.strokeStyle = color;
+          box(x - 34, y + 30, 68, 34); line(x - 12, y + 30, x - 12, y + 64);  // bed
+          c.restore();
+          c.fillText('gen', x, y - 60);
+        }
+        island(0, 0, 320, 320, 'Emerald', '#10b981');
+        for (const [x, y] of [[-300, -300], [300, -300], [300, 300], [-300, 300]]) island(x, y, 130, 130, 'Diamond', '#06b6d4');
+      }
+      c.restore();
+    }
+
+    function focusField(kind) {
+      const f = FIELDS[kind];
+      state.camera.x = 0;
+      state.camera.y = 0;
+      state.camera.zoom = Math.min(1, (viewW - 40) / (f.w + 80), (viewH - 180) / (f.h + 80));
+      updateZoomUI();
+    }
+
     function drawBackground() {
       const s = { ...(SURFACES[state.surface] || SURFACES.light) };
       if (window.dotInk) s.dot = window.dotInk;
@@ -3230,6 +3353,16 @@
       ctx.fillRect(0, 0, viewW, viewH);
 
       if (state.grid === 'none') return;
+      if (FIELDS[state.grid]) {
+        const cam = state.camera;
+        ctx.save();
+        ctx.translate(viewW / 2, viewH / 2);
+        ctx.scale(cam.zoom, cam.zoom);
+        ctx.translate(-cam.x, -cam.y);
+        drawField(ctx, state.grid, s.uiDark);
+        ctx.restore();
+        return;
+      }
 
       const z = state.camera.zoom;
       const baseStep = state.grid === 'dots' ? 28 : 20; // world units (graph paper 20wu = 0.5cm)
@@ -3843,8 +3976,16 @@
     }
 
     // GEOMETRY BOX RENDERING
-    function drawGeoTool(g) {
-      const z = state.camera.zoom;
+    function drawGeoTool(real) {
+      const k = real.k || 1;
+      ctx.save();
+      if (k !== 1) { ctx.translate(real.x, real.y); ctx.scale(k, k); ctx.translate(-real.x, -real.y); }
+      drawGeoShape(geoVirtual(real));
+      ctx.restore();
+    }
+
+    function drawGeoShape(g) {
+      const z = state.camera.zoom * (g.k || 1);
       const isDark = SURFACES[state.surface].uiDark;
       const isActive = g.id === activeGeoId;
 
@@ -3885,7 +4026,7 @@
           ctx.lineTo(x, th);
           ctx.stroke();
           if (isCm) {
-            ctx.fillText(String(mm / 10), Math.max(7, Math.min(g.length - 8, x)), 31);
+            ctx.fillText(cmText(mm / 10, g.k), Math.max(7, Math.min(g.length - 8, x)), 31);
           }
         }
 
@@ -3895,7 +4036,7 @@
         ctx.font = '600 11px Inter, sans-serif';
         ctx.fillStyle = isDark ? 'rgba(224,242,254,0.8)' : 'rgba(2,132,199,0.85)';
         ctx.textAlign = 'center';
-        ctx.fillText(`${(g.length / PX_PER_CM).toFixed(0)} cm  ·  ${dispAng}°`, g.length / 2, g.height - 13);
+        ctx.fillText(`${(g.length * (g.k || 1) / PX_PER_CM).toFixed(0)} cm  ·  ${dispAng}°`, g.length / 2, g.height - 13);
 
         // Close button
         drawMiniCircleBtn(g.length - 18, 18, 9, '#ef4444', '×', z);
@@ -4064,7 +4205,7 @@
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, isCm ? -12 : isH ? -8 : -4); ctx.stroke();
           if (isCm && mm > 0 && x < w - 24) {
             ctx.textAlign = 'center';
-            ctx.fillText(String(mm / 10), x, -16);
+            ctx.fillText(cmText(mm / 10, g.k), x, -16);
           }
         }
         const mmH = Math.floor(h / (PX_PER_CM / 10));
@@ -4074,7 +4215,7 @@
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(isCm ? 12 : isH ? 8 : 4, y); ctx.stroke();
           if (isCm && mm > 0 && -y < h - 34) {
             ctx.textAlign = 'left';
-            ctx.fillText(String(mm / 10), 16, y + 3.5);
+            ctx.fillText(cmText(mm / 10, g.k), 16, y + 3.5);
           }
         }
 
@@ -4208,6 +4349,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       drawBackground();
+      applyGeoScale();
 
       ctx.save();
       ctx.translate(viewW / 2, viewH / 2);
@@ -4243,7 +4385,7 @@
       if (activeTool === 'eraser' && pointer.sx > 0) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(pointer.sx, pointer.sy, 14, 0, Math.PI * 2);
+        ctx.arc(pointer.sx, pointer.sy, prefs.eraserSize, 0, Math.PI * 2);
         ctx.strokeStyle = SURFACES[state.surface].uiDark ? 'rgba(255,255,255,0.65)' : 'rgba(15,23,42,0.5)';
         ctx.fillStyle = 'rgba(239,68,68,0.10)';
         ctx.lineWidth = 1.5;
@@ -4315,6 +4457,17 @@
     function onPointerDown(e) {
       closeAllPopovers();
       if (e.target !== canvas) return;
+      if (e.pointerType === 'pen') {
+        if (prefs.penChoice === null && !prefs.penOnly) { prefs.penOnly = true; savePrefs(); updatePropsBar(); showToast('Stylus found: Pen only is on'); }
+        penDownId = e.pointerId;
+        cancelTouchStroke();
+        activePointers.clear(); pinchState = null; dragMode = null;
+      }
+      const touch = e.pointerType === 'touch';
+      if (touch && (penDownId !== null || Math.max(e.width || 0, e.height || 0) > prefs.touchSize)) {
+        ignoredPointers.add(e.pointerId);
+        return;
+      }
       commitEditor();
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -4328,12 +4481,15 @@
           state.items = state.items.filter(x => x.id !== dragCtx.stroke.id);
         }
         dragMode = 'pinch';
+        drawPointerId = null;
         dragCtx = null;
         snapHint = null;
         pinchState = { dist: Math.max(10, d), mx, my, zoom: state.camera.zoom, cx: state.camera.x, cy: state.camera.y };
         return;
       }
 
+      if (touch && prefs.penOnly && activeTool !== 'hand' && activeTool !== 'select') return;  // fingers only pan/zoom (two fingers)
+      drawPointerId = e.pointerId;
       updatePointer(e);
       pointer.down = true;
       pointer.button = e.button;
@@ -4355,7 +4511,7 @@
             id: uid('sk'), type: 'stroke',
             tool: activeTool,
             color: activeTool === 'pen' ? toolOpts.penColor : toolOpts.hiColor,
-            width: activeTool === 'pen' ? toolOpts.penWidth : toolOpts.hiWidth,
+            width: strokeWidthFor(activeTool === 'pen' ? toolOpts.penWidth : toolOpts.hiWidth),
             style: activeTool === 'pen' ? toolOpts.brush : undefined,
             points: [p0],
           };
@@ -4418,7 +4574,7 @@
           id: uid('sk'), type: 'stroke',
           tool: activeTool,
           color: activeTool === 'pen' ? toolOpts.penColor : toolOpts.hiColor,
-          width: activeTool === 'pen' ? toolOpts.penWidth : toolOpts.hiWidth,
+          width: strokeWidthFor(activeTool === 'pen' ? toolOpts.penWidth : toolOpts.hiWidth),
             style: activeTool === 'pen' ? toolOpts.brush : undefined,
           points: [{ x: pointer.wx, y: pointer.wy }],
         };
@@ -4604,7 +4760,22 @@
       requestRender();
     }
 
+    function cancelTouchStroke() {
+      if (dragMode === 'draw' && dragCtx && dragCtx.stroke) {
+        state.items = state.items.filter(x => x.id !== dragCtx.stroke.id);
+        dragMode = null; dragCtx = null; snapHint = null;
+        requestRender();
+      }
+    }
+
     function onPointerMove(e) {
+      if (ignoredPointers.has(e.pointerId)) return;
+      if (penDownId !== null && e.pointerId !== penDownId) return;
+      if (e.pointerType === 'touch' && dragMode === 'draw' && Math.max(e.width || 0, e.height || 0) > prefs.touchSize) {
+        ignoredPointers.add(e.pointerId); activePointers.delete(e.pointerId); cancelTouchStroke();
+        return;
+      }
+      if (dragMode && dragMode !== 'pinch' && drawPointerId !== null && e.pointerId !== drawPointerId) return;
       if (activePointers.has(e.pointerId)) {
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       }
@@ -4839,7 +5010,7 @@
       }
       if (dragMode === 'geo-resize') {
         const loc = invRotatePt(pointer.wx - dragCtx.g.x, pointer.wy - dragCtx.g.y, dragCtx.g.angle);
-        dragCtx.g.length = clamp(loc.lx, 5 * PX_PER_CM, 30 * PX_PER_CM);
+        dragCtx.g.length = clamp(loc.lx, 5 * PX_PER_CM * (dragCtx.g.k || 1), 30 * PX_PER_CM * (dragCtx.g.k || 1));
         snapHint = { x: pointer.wx, y: pointer.wy, text: `${(dragCtx.g.length / PX_PER_CM).toFixed(1)} cm` };
         requestRender();
         return;
@@ -4893,6 +5064,9 @@
     }
 
     function onPointerUp(e) {
+      if (e && ignoredPointers.delete(e.pointerId)) return;
+      if (e && penDownId !== null && e.pointerId !== penDownId) { activePointers.delete(e.pointerId); return; }
+      if (e && e.pointerId === penDownId) penDownId = null;
       if (e) activePointers.delete(e.pointerId);
       if (dragMode === 'pinch') {
         if (activePointers.size < 2) {
@@ -4911,6 +5085,14 @@
       if (mode === 'draw' || mode === 'arrow' || mode === 'arrow-start' || mode === 'arrow-end') {
         if (mode === 'draw' && dragCtx && dragCtx.stroke && typeof live !== 'undefined' && live.strokeQueue) {
           live.strokeQueue.delete(dragCtx.stroke.id);
+        }
+        if (mode === 'draw' && prefs.autoShape && dragCtx && dragCtx.stroke && dragCtx.stroke.tool === 'pen' && !dragCtx.snap) {
+          const clean = recognizeShape(dragCtx.stroke.points);
+          if (clean) {
+            pushHistory();                 // keep the hand drawing, so Undo brings it back
+            dragCtx.stroke.points = clean;
+            requestRender();
+          }
         }
         if (mode === 'arrow' && dragCtx.it && dist(dragCtx.it.x1, dragCtx.it.y1, dragCtx.it.x2, dragCtx.it.y2) < 12) {
           state.items = state.items.filter(x => x.id !== dragCtx.it.id);
@@ -4989,7 +5171,18 @@
     }
 
     function eraseAt(wx, wy) {
-      const r = 14 / state.camera.zoom;
+      const prev = dragCtx.last || { x: wx, y: wy };
+      dragCtx.last = { x: wx, y: wy };
+      const step = prefs.eraserSize / state.camera.zoom / 2;
+      const n = Math.min(200, Math.max(1, Math.ceil(dist(prev.x, prev.y, wx, wy) / step)));
+      for (let i = 1; i <= n; i++) {
+        const x = prev.x + (wx - prev.x) * i / n, y = prev.y + (wy - prev.y) * i / n;
+        if (prefs.eraserMode === 'precise') erasePrecise(x, y); else eraseWhole(x, y);
+      }
+    }
+
+    function eraseWhole(wx, wy) {
+      const r = prefs.eraserSize / state.camera.zoom;
       const before = state.items.length;
       state.items = state.items.filter(it => {
         if (it.type === 'stroke') {
@@ -5180,6 +5373,206 @@
       return names[String(hex).toLowerCase()] || hex;
     }
 
+    // ---- Added features: brush size, precise eraser, auto shapes, palm rejection, mind map, geometry scaling ----
+    const prefs = { screenBrush: false, eraserMode: 'stroke', eraserSize: 14, autoShape: true, penOnly: false, penChoice: null, touchSize: 45, geoSize: 1 };
+    try { Object.assign(prefs, JSON.parse(localStorage.getItem('sb-prefs') || '{}')); } catch (e) {}
+    const savePrefs = () => { try { localStorage.setItem('sb-prefs', JSON.stringify(prefs)); } catch (e) {} };
+    const strokeWidthFor = base => prefs.screenBrush ? base / state.camera.zoom : base;
+    let drawPointerId = null, penDownId = null;
+    const ignoredPointers = new Set();
+
+    // Geometry tools: grow with zoom-out so they stay the same size on screen
+    function geoScaleNow() {
+      const inv = 1 / state.camera.zoom;
+      const auto = inv <= 1.25 ? 1 : [1.5, 2, 3, 4, 5].reduce((a, b) => Math.abs(b - inv) < Math.abs(a - inv) ? b : a);
+      return auto * prefs.geoSize;
+    }
+    function applyGeoScale() {
+      const k = geoScaleNow();
+      let resized = false;
+      for (const g of state.geoTools) {
+        if (g.type === 'compass') continue;   // compass radius is a real measurement
+        const old = g.k || 1;
+        if (old !== k) {
+          for (const key of ['length', 'height', 'radius', 'size']) if (g[key]) g[key] *= k / old;
+        }
+        if (old !== k) resized = true;
+        g.k = k;
+      }
+      if (resized) updateGeoHud();
+    }
+    const geoVirtual = g => {
+      const k = g.k || 1, v = { ...g };
+      for (const key of ['length', 'height', 'radius', 'size']) if (v[key]) v[key] /= k;
+      return v;
+    };
+    const cmText = (v, k) => String(+(v * (k || 1)).toFixed(1));
+
+    function densify(pts, step) {
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], n = Math.min(2000, Math.max(1, Math.ceil(dist(a.x, a.y, b.x, b.y) / step)));
+        for (let j = 1; j <= n; j++) out.push({ ...b, x: a.x + (b.x - a.x) * j / n, y: a.y + (b.y - a.y) * j / n });
+      }
+      return out;
+    }
+
+    // Precise eraser: remove only the touched part, splitting the stroke
+    function erasePrecise(wx, wy) {
+      const r = prefs.eraserSize / state.camera.zoom;
+      let changed = false;
+      const out = [];
+      for (let it of state.items) {
+        if (it.type === 'arc') {
+          if (Math.abs(dist(wx, wy, it.cx, it.cy) - it.r) > r) { out.push(it); continue; }
+          let sweep = it.endAngle - it.startAngle;
+          if (it.ccw && sweep > 0) sweep -= Math.PI * 2;
+          if (!it.ccw && sweep < 0) sweep += Math.PI * 2;
+          const n = Math.max(8, Math.ceil(Math.abs(sweep) * it.r / 3));
+          const points = Array.from({ length: n + 1 }, (_, i) => ({ x: it.cx + it.r * Math.cos(it.startAngle + sweep * i / n), y: it.cy + it.r * Math.sin(it.startAngle + sweep * i / n) }));
+          it = { id: it.id, type: 'stroke', tool: 'pen', color: it.color, width: it.width || 2.5, points };
+        }
+        if (it.type !== 'stroke' || !it.points.length) { out.push(it); continue; }
+        const reach = r + (it.width || 3) / 2, p = it.points;
+        const hit = p.length === 1 ? dist(wx, wy, p[0].x, p[0].y) <= reach
+          : p.some((q, i) => i && distToSeg(wx, wy, p[i - 1].x, p[i - 1].y, q.x, q.y).dist <= reach);
+        if (!hit) { out.push(it); continue; }
+        changed = true;
+        const parts = [[]];
+        for (const q of densify(p, Math.max(0.5, r / 4))) {
+          if (dist(wx, wy, q.x, q.y) <= r) { if (parts[parts.length - 1].length) parts.push([]); }
+          else parts[parts.length - 1].push(q);
+        }
+        parts.filter(a => a.length > 1).forEach((points, i) => out.push({ ...it, id: i ? uid('sk') : it.id, points }));
+      }
+      if (changed) {
+        state.items = out;
+        dragCtx.erased = true;
+        requestRender();
+      }
+    }
+
+    // Auto shape detection. Returns clean points, or null to keep the drawing as it is.
+    function recognizeShape(pts) {
+      if (pts.length < 6) return null;
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const w = x1 - x0, h = y1 - y0, diag = Math.hypot(w, h);
+      if (diag * state.camera.zoom < 80) return null;        // handwriting-sized strokes are left alone
+      const a = pts[0], b = pts[pts.length - 1];
+      let len = 0;
+      for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y);
+      const P = (x, y) => ({ x, y });
+      const finish = v => densify(v, 2 / state.camera.zoom);
+      const straight = (seg, p, q) => seg.every(s => distToSeg(s.x, s.y, p.x, p.y, q.x, q.y).dist < 0.06 * dist(p.x, p.y, q.x, q.y));
+      const chord = dist(a.x, a.y, b.x, b.y);
+
+      if (chord > 0.9 * len && straight(pts, a, b)) return finish([P(a.x, a.y), P(b.x, b.y)]);
+
+      // Arrow: a straight shaft, then a short head drawn back from the tip
+      let ti = 0;
+      pts.forEach((p, i) => { if (dist(a.x, a.y, p.x, p.y) > dist(a.x, a.y, pts[ti].x, pts[ti].y)) ti = i; });
+      const tip = pts[ti], shaft = dist(a.x, a.y, tip.x, tip.y), head = pts.slice(ti);
+      if (head.length > 3 && len > 1.15 * shaft && len < 2.3 * shaft && straight(pts.slice(0, ti + 1), a, tip)
+          && head.every(p => dist(p.x, p.y, tip.x, tip.y) < 0.4 * shaft)
+          && head.some(p => dist(p.x, p.y, tip.x, tip.y) > 0.1 * shaft)) {
+        const ang = Math.atan2(tip.y - a.y, tip.x - a.x), s = Math.min(0.22 * shaft, 40 / state.camera.zoom);
+        const wing = d => P(tip.x - s * Math.cos(ang + d), tip.y - s * Math.sin(ang + d));
+        return finish([P(a.x, a.y), P(tip.x, tip.y), wing(0.5), P(tip.x, tip.y), wing(-0.5)]);
+      }
+
+      if (chord > 0.22 * diag || Math.min(w, h) < 0.2 * diag || len > 1.35 * 2 * (w + h)) return null;
+
+      // Closed shapes: pick whichever of rectangle / circle / triangle fits best
+      const mean = f => pts.reduce((t, p) => t + f(p), 0) / pts.length;
+      const edgeDist = v => p => Math.min(...v.map((q, i) => distToSeg(p.x, p.y, q.x, q.y, v[(i + 1) % v.length].x, v[(i + 1) % v.length].y).dist));
+      const size = Math.min(w, h), cx = x0 + w / 2, cy = y0 + h / 2;
+      const rect = [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)];
+      const fits = [];
+      fits.push({ err: mean(edgeDist(rect)) / size, v: [...rect, rect[0]] });
+      const sq = Math.abs(w - h) < 0.15 * Math.max(w, h), rx = sq ? (w + h) / 4 : w / 2, ry = sq ? rx : h / 2;
+      fits.push({ err: mean(p => Math.abs(Math.hypot((p.x - cx) / (w / 2), (p.y - cy) / (h / 2)) - 1)) / 2,
+        v: Array.from({ length: 73 }, (_, i) => P(cx + rx * Math.cos(i * Math.PI / 36), cy + ry * Math.sin(i * Math.PI / 36))) });
+      const far = f => pts.reduce((m, p) => f(p) > f(m) ? p : m, pts[0]);
+      const t1 = far(p => dist(cx, cy, p.x, p.y)), t2 = far(p => dist(t1.x, t1.y, p.x, p.y));
+      const t3 = far(p => distToSeg(p.x, p.y, t1.x, t1.y, t2.x, t2.y).dist);
+      const tri = [t1, t2, t3].map(p => P(p.x, p.y));
+      fits.push({ err: mean(edgeDist(tri)) / size, v: [...tri, tri[0]] });
+      fits.sort((m, n) => m.err - n.err);
+      return fits[0].err < 0.06 ? finish(fits[0].v) : null;
+    }
+
+    // Mind map: nodes are normal shapes, links are arrows that follow them
+    function mindNode(x, y, text, color, parent) {
+      return { id: uid('mm'), type: 'shape', shape: 'round', x, y, w: 150, h: 52, rot: 0, fill: color + '22', stroke: color,
+        strokeWidth: 2.5, dash: false, text, fontSize: 14, textColor: SURFACES[state.surface].uiDark ? '#eef2f7' : '#1e293b', mm: true, parent: parent || null };
+    }
+    const MIND_COLORS = ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#0891b2'];
+    function startMindMap() {
+      const it = mindNode(snapVal(state.camera.x - 75), snapVal(state.camera.y - 26), 'Main idea', MIND_COLORS[0]);
+      state.items.push(it);
+      setTool('select');
+      selectedIds = new Set([it.id]);
+      pushHistory(); updatePropsBar(); requestRender();
+      showToast('Tap "+ Branch" to add ideas. Double-click a box to edit it.');
+    }
+    function addMindChild(parentNode) {
+      const kids = state.items.filter(i => i.mm && i.parent === parentNode.id);
+      const up = state.items.find(i => i.id === parentNode.parent);
+      const side = up ? (parentNode.x < up.x ? -1 : 1) : (kids.length % 2 ? -1 : 1);
+      const color = up ? parentNode.stroke : MIND_COLORS[(kids.length + 1) % MIND_COLORS.length];
+      const x = parentNode.x + side * 220;
+      let y = parentNode.y, n = 0;
+      while (state.items.some(i => i.mm && i.type === 'shape' && Math.abs(i.x - x) < 160 && Math.abs(i.y - y) < 62) && n < 80) {
+        n++; y = parentNode.y + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 66;
+      }
+      const child = mindNode(x, y, up ? 'Detail' : 'Branch', color, parentNode.id);
+      const from = side > 0 ? 'right' : 'left', to = side > 0 ? 'left' : 'right';
+      const a = getAnchorPoint(parentNode, from), b = getAnchorPoint(child, to);
+      state.items.push(child, { id: uid('ar'), type: 'arrow', mm: true, x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+        startRef: { id: parentNode.id, side: from }, endRef: { id: child.id, side: to }, color, strokeWidth: 2.2, curved: true });
+      selectedIds = new Set([child.id]);
+      pushHistory(); updatePropsBar(); requestRender();
+    }
+    function pruneMindLinks() {
+      if (!state.items.some(i => i.mm && i.type === 'arrow')) return;
+      const ids = new Set(state.items.map(i => i.id));
+      state.items = state.items.filter(i => !(i.mm && i.type === 'arrow' && ((i.startRef && !ids.has(i.startRef.id)) || (i.endRef && !ids.has(i.endRef.id)))));
+    }
+
+    // Extra controls shown in the properties bar
+    function extraControls(sel) {
+      const chk = (k, label) => `<label class="seg-btn" style="gap:5px;white-space:nowrap;"><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}> ${label}</label>`;
+      const range = (k, v, min, max) => `<input type="range" data-size="${k}" min="${min}" max="${max}" value="${Math.min(v, max)}" style="width:96px;">
+        <input type="number" data-size="${k}" min="1" value="${v}" aria-label="size" style="width:62px;border:1px solid var(--ui-border);border-radius:8px;padding:2px 6px;background:transparent;color:inherit;">`;
+      if (activeTool === 'pen') return range('penWidth', toolOpts.penWidth, 1, 200) + chk('screenBrush', 'Same size at any zoom') + chk('autoShape', 'Auto shapes') + chk('penOnly', 'Pen only') +
+        `<label class="seg-btn" style="gap:5px;white-space:nowrap;" title="Touches bigger than this are treated as a palm. Lower = stricter.">Palm size <input type="range" data-size="touchSize" min="20" max="90" value="${prefs.touchSize}" style="width:70px;"></label>`;
+      if (activeTool === 'highlighter') return range('hiWidth', toolOpts.hiWidth, 1, 200);
+      if (activeTool === 'eraser') return ['stroke', 'precise'].map(m => `<button class="seg-btn ${prefs.eraserMode === m ? 'active' : ''}" data-emode="${m}" style="white-space:nowrap;">${m === 'stroke' ? 'Whole line' : 'Precise'}</button>`).join('') + range('eraserSize', prefs.eraserSize, 2, 100);
+      if (sel && sel.mm && sel.type === 'shape') return `<button class="seg-btn active" data-mm="child" style="white-space:nowrap;">+ Branch</button>` +
+        (sel.parent ? `<button class="seg-btn" data-mm="sib" style="white-space:nowrap;">+ Same level</button>` : '') + '<div class="divider-v" aria-hidden="true"></div>';
+      return '';
+    }
+    function wireExtra(sel) {
+      propsBar.querySelectorAll('[data-size]').forEach(inp => inp.oninput = () => {
+        const k = inp.dataset.size, v = +inp.value;
+        if (!(v > 0)) return;
+        if (k in toolOpts) toolOpts[k] = v; else { prefs[k] = v; savePrefs(); }
+        propsBar.querySelectorAll(`[data-size="${k}"]`).forEach(o => { if (o !== inp) o.value = v; });
+        requestRender();
+      });
+      propsBar.querySelectorAll('[data-pref]').forEach(c => c.onchange = () => {
+        prefs[c.dataset.pref] = c.checked;
+        if (c.dataset.pref === 'penOnly') prefs.penChoice = c.checked;
+        savePrefs();
+      });
+      propsBar.querySelectorAll('[data-emode]').forEach(b => b.onclick = () => { prefs.eraserMode = b.dataset.emode; savePrefs(); updatePropsBar(); });
+      propsBar.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => {
+        const target = b.dataset.mm === 'sib' ? state.items.find(i => i.id === sel.parent) || sel : sel;
+        addMindChild(target);
+      });
+    }
+
     function updatePropsBar() {
       let html = '';
       const sel = selectedIds.size === 1 ? state.items.find(x => selectedIds.has(x.id)) : null;
@@ -5252,11 +5645,13 @@
           <button class="seg-btn" id="btn-sel-del" style="color:#dc2626;">Delete</button>`;
       }
 
+      html = activeTool === 'select' ? extraControls(sel) + html : html + extraControls(sel);
       if (!html) { propsBar.classList.add('hidden'); renderSolid3DInspector(); return; }
       propsBar.innerHTML = html;
       propsBar.classList.remove('hidden');
 
       // Wire events
+      wireExtra(sel);
       propsBar.querySelectorAll('[data-brush]').forEach(b => b.onclick = () => { toolOpts.brush = b.dataset.brush; updatePropsBar(); });
       propsBar.querySelectorAll('[data-pick]').forEach(b => b.oninput = () => { toolOpts[b.dataset.pick] = b.value; b.style.setProperty('--c', b.value); });
       propsBar.querySelectorAll('[data-pcol]').forEach(b => b.onclick = () => { toolOpts.penColor = b.dataset.pcol; updatePropsBar(); });
@@ -5390,6 +5785,11 @@
         minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
         maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
       }
+      const field = withGrid && FIELDS[state.grid];
+      if (field) {
+        minX = Math.min(minX, -field.w / 2); minY = Math.min(minY, -field.h / 2);
+        maxX = Math.max(maxX, field.w / 2); maxY = Math.max(maxY, field.h / 2);
+      }
       if (!isFinite(minX)) { minX = -300; minY = -200; maxX = 300; maxY = 200; }
       const pad = 48;
       const W = Math.max(400, Math.round(maxX - minX + pad * 2));
@@ -5425,6 +5825,7 @@
       }
 
       oc.translate(-minX + pad, -minY + pad);
+      if (field) drawField(oc, state.grid, SURFACES[state.surface].uiDark);
       for (const it of state.items) {
         drawItem(oc, it);
       }
@@ -5645,6 +6046,56 @@
     document.getElementById('btn-redo').addEventListener('click', redo);
     titleInput.addEventListener('input', () => { state.title = titleInput.value; scheduleSave(); if (typeof broadcastMeta === 'function') broadcastMeta(); });
 
+    // Toolbar: page 1 = tools, page 2 = extras; undo/redo stay on both
+    (() => {
+      const dock = document.getElementById('main-dock'), xbar = document.getElementById('xbar');
+      const wrap = cls => { const d = document.createElement('div'); d.className = cls; d.style.display = 'contents'; return d; };
+      const page1 = wrap('dock-p1'), page2 = wrap('dock-p2');
+      [...dock.children].filter(n => n.id !== 'dock-grip').forEach(n => page1.appendChild(n));
+      dock.appendChild(page1); dock.appendChild(page2);
+      const later = () => {
+        const bar = document.getElementById('xbar');
+        if (!bar) return;
+        [...bar.children].filter(n => n.id !== 'grip').forEach(n => { n.classList.add('seg-btn'); n.style.whiteSpace = 'nowrap'; page2.appendChild(n); });
+        const mm = document.createElement('button');
+        mm.id = 'btn-mindmap'; mm.className = 'seg-btn'; mm.style.whiteSpace = 'nowrap'; mm.textContent = '✳ Mind Map';
+        mm.onclick = startMindMap;
+        page2.appendChild(mm);
+        const items = [...page2.children];
+        const look = document.createElement('button');
+        look.id = 'btn-barlook'; look.style.whiteSpace = 'nowrap';
+        const sep = document.createElement('div'); sep.className = 'divider-v';
+        const pager = document.createElement('button');
+        pager.id = 'btn-pager'; pager.className = 'seg-btn'; pager.title = 'Switch toolbar page';
+        let page = 1;
+        const show = () => { page1.style.display = page === 1 ? 'contents' : 'none'; page2.style.display = page === 2 ? 'contents' : 'none'; pager.textContent = page + '/2'; };
+        pager.onclick = () => { page = 3 - page; show(); };
+        dock.append(sep, document.getElementById('btn-undo'), document.getElementById('btn-redo'), pager);
+        // Classic = the old floating bar; New = page 2/2 inside the bottom toolbar
+        const applyLook = () => {
+          const old = !!prefs.classicBar;
+          [...items, look].forEach(n => { n.classList.toggle('seg-btn', !old); (old ? bar : page2).appendChild(n); });
+          bar.style.display = old ? '' : 'none';
+          sep.style.display = pager.style.display = old ? 'none' : '';
+          look.textContent = old ? '⇩ New look' : '⇧ Old'; look.title = old ? 'Move into the bottom toolbar' : 'Bring back the classic floating bar';
+          if (old) page = 1;
+          show();
+        };
+        look.onclick = () => { prefs.classicBar = !prefs.classicBar; savePrefs(); applyLook(); };
+        applyLook();
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
+
+      const geoPop = document.getElementById('geo-popover');
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between text-xs pt-2';
+      row.innerHTML = '<span>Tool size</span><input type="range" min="0.5" max="3" step="0.25" aria-label="Geometry tool size" style="width:110px;">';
+      const slider = row.querySelector('input');
+      slider.value = prefs.geoSize;
+      slider.oninput = () => { prefs.geoSize = +slider.value; savePrefs(); requestRender(); };
+      geoPop.appendChild(row);
+    })();
+
     // Background popover
     document.getElementById('btn-bg-menu').addEventListener('click', e => {
       e.stopPropagation();
@@ -5656,6 +6107,7 @@
     document.querySelectorAll('.grid-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         state.grid = btn.dataset.grid;
+        if (FIELDS[state.grid]) focusField(state.grid);
         updateGridUI();
         requestRender();
         scheduleSave();
@@ -7419,5 +7871,21 @@ html body #coord-pill input,html body #coord-pill button{border-radius:999px!imp
 })();
 </script>
 
+<style>html body #props-bar{flex-wrap:wrap!important;justify-content:center;width:max-content;max-width:calc(100vw - 24px)!important;overflow:visible!important;border-radius:18px}</style>
+<style>
+#main-dock .dock-p2>*{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;flex-shrink:0;height:36px;margin:0 1px;padding:0 8px!important;border-radius:12px!important;border:1px solid transparent!important;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;color:var(--ui-text)!important;transition:translate .15s,box-shadow .15s}
+#main-dock .dock-p2>*:hover{translate:0 -2px;box-shadow:0 6px 14px rgba(15,23,42,.14)}
+#main-dock .dock-p2>#fbtn{background:rgba(99,102,241,.14)!important}
+#main-dock .dock-p2>#tpl{background:rgba(236,72,153,.13)!important}
+#main-dock .dock-p2>#inkbtn{background:rgba(245,158,11,.16)!important}
+#main-dock .dock-p2>#themebtn{background:rgba(14,165,233,.14)!important}
+#main-dock .dock-p2>label{background:rgba(100,116,139,.11)!important}
+#main-dock .dock-p2>#btn-mindmap{background:rgba(16,185,129,.16)!important}
+#main-dock .dock-p2>#btn-barlook{color:var(--ui-muted)!important;border:1px dashed var(--ui-border)!important}
+#main-dock .dock-p2 input[type=color]{width:20px;height:20px;padding:0;border:0;background:none;cursor:pointer}
+#main-dock .dock-p2 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#main-dock .dock-p2 input[type=color]::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--ui-border)}
+#main-dock .dock-p2 input[type=color]::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
+</style>
 </body>
 </html>
