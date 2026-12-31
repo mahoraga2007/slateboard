@@ -6163,6 +6163,10 @@
         mm.id = 'btn-mindmap'; mm.className = 'seg-btn'; mm.style.whiteSpace = 'nowrap'; mm.textContent = '✳ Mind Map';
         mm.onclick = startMindMap;
         page2.appendChild(mm);
+        const tm = document.createElement('button');
+        tm.id = 'btn-timer'; tm.className = 'seg-btn'; tm.style.whiteSpace = 'nowrap'; tm.textContent = '⏱ Timer';
+        tm.onclick = () => window.toggleStudyTimer();
+        page2.appendChild(tm);
         const items = [...page2.children];
         const look = document.createElement('button');
         look.id = 'btn-barlook'; look.style.whiteSpace = 'nowrap';
@@ -7975,7 +7979,7 @@ html body #coord-pill input,html body #coord-pill button{border-radius:999px!imp
 
 <style>html body #props-bar{flex-wrap:wrap!important;justify-content:center;width:max-content;max-width:calc(100vw - 24px)!important;overflow:visible!important;border-radius:18px}</style>
 <style>
-#main-dock .dock-p2>*{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;flex-shrink:0;height:36px;margin:0 1px;padding:0 8px!important;border-radius:12px!important;border:1px solid transparent!important;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;color:var(--ui-text)!important;transition:translate .15s,box-shadow .15s}
+#main-dock .dock-p2>*{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;flex-shrink:0;height:36px;margin:0 1px;padding:0 6px!important;border-radius:12px!important;border:1px solid transparent!important;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;color:var(--ui-text)!important;transition:translate .15s,box-shadow .15s}
 #main-dock .dock-p2>*:hover{translate:0 -2px;box-shadow:0 6px 14px rgba(15,23,42,.14)}
 #main-dock .dock-p2>#fbtn{background:rgba(99,102,241,.14)!important}
 #main-dock .dock-p2>#tpl{background:rgba(236,72,153,.13)!important}
@@ -7983,11 +7987,79 @@ html body #coord-pill input,html body #coord-pill button{border-radius:999px!imp
 #main-dock .dock-p2>#themebtn{background:rgba(14,165,233,.14)!important}
 #main-dock .dock-p2>label{background:rgba(100,116,139,.11)!important}
 #main-dock .dock-p2>#btn-mindmap{background:rgba(16,185,129,.16)!important}
+#main-dock .dock-p2>#btn-timer{background:rgba(239,68,68,.12)!important}
 #main-dock .dock-p2>#btn-barlook{color:var(--ui-muted)!important;border:1px dashed var(--ui-border)!important}
 #main-dock .dock-p2 input[type=color]{width:20px;height:20px;padding:0;border:0;background:none;cursor:pointer}
 #main-dock .dock-p2 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 #main-dock .dock-p2 input[type=color]::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--ui-border)}
 #main-dock .dock-p2 input[type=color]::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
 </style>
+<div id="study-timer" class="glass-panel" hidden role="group" aria-label="Study timer">
+  <div id="st-head"><span>⏱ Study timer</span><button id="st-close" aria-label="Close timer">×</button></div>
+  <div id="st-time" aria-live="off">25:00</div>
+  <div class="st-row"><button data-min="5">5</button><button data-min="25">25</button><button data-min="45">45</button><input id="st-min" type="number" min="1" max="600" placeholder="min" aria-label="Custom minutes"><button data-min="0">Stopwatch</button></div>
+  <div class="st-row"><button id="st-go">Start</button><button id="st-reset">Reset</button></div>
+</div>
+<style>
+#study-timer{position:fixed;left:12px;top:74px;z-index:9998;width:244px;padding:10px 12px;border-radius:16px;color:var(--ui-text);font:13px Inter,system-ui,sans-serif}
+#study-timer[hidden]{display:none}
+#st-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;cursor:grab;touch-action:none;user-select:none}
+#st-time{font:700 40px/1.3 Inter,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+#study-timer.done #st-time{color:#dc2626}
+.st-row{display:flex;gap:5px;justify-content:center;margin-top:6px}
+#study-timer button{border:0;border-radius:9px;padding:5px 8px;background:var(--ui-hover);color:inherit;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+#study-timer button.on,#study-timer #st-go{background:#2563eb;color:#fff}
+#st-min{width:46px;border:1px solid var(--ui-border);border-radius:9px;background:transparent;color:inherit;text-align:center}
+</style>
+<script>
+(() => {
+  const box = document.getElementById('study-timer'), view = document.getElementById('st-time'), go = document.getElementById('st-go');
+  let length = 25 * 60000, saved = 0, started = null, tick = null, audio = null;   // length 0 = stopwatch
+  const elapsed = () => saved + (started === null ? 0 : Date.now() - started);
+  const beep = () => {
+    if (!audio) return;
+    for (let i = 0; i < 3; i++) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.4;
+      o.frequency.value = 880; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.3);
+    }
+  };
+  const draw = () => {
+    let ms = length ? Math.max(0, length - elapsed()) : elapsed();
+    if (length && ms === 0 && started !== null) { stop(); box.classList.add('done'); box.hidden = false; beep(); }
+    const t = length ? Math.ceil(ms / 1000) : Math.floor(ms / 1000), h = Math.floor(t / 3600);
+    const two = n => String(n).padStart(2, '0');
+    view.textContent = (h ? h + ':' : '') + two(Math.floor(t / 60) % 60) + ':' + two(t % 60);
+    go.textContent = started !== null ? 'Pause' : saved && !box.classList.contains('done') ? 'Resume' : 'Start';
+    box.querySelectorAll('[data-min]').forEach(b => b.classList.toggle('on', +b.dataset.min * 60000 === length));
+  };
+  const stop = () => { saved = elapsed(); started = null; clearInterval(tick); };
+  const reset = min => { stop(); saved = 0; if (min !== undefined) length = min * 60000; box.classList.remove('done'); draw(); };
+  go.onclick = () => {
+    try { audio = audio || new AudioContext(); audio.resume(); } catch (e) {}
+    if (started !== null) stop();
+    else { if (box.classList.contains('done')) reset(); started = Date.now(); tick = setInterval(draw, 250); }
+    draw();
+  };
+  document.getElementById('st-reset').onclick = () => reset();
+  box.querySelectorAll('[data-min]').forEach(b => b.onclick = () => reset(+b.dataset.min));
+  document.getElementById('st-min').onchange = e => { const v = +e.target.value; if (v > 0) reset(Math.min(600, v)); };
+  box.addEventListener('keydown', e => e.stopPropagation());
+  document.getElementById('st-close').onclick = () => { box.hidden = true; };   // keeps running while hidden
+  window.toggleStudyTimer = () => { box.hidden = !box.hidden; draw(); };
+  const head = document.getElementById('st-head');
+  head.onpointerdown = e => {
+    if (e.target.tagName === 'BUTTON') return;
+    const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    head.setPointerCapture(e.pointerId);
+    head.onpointermove = m => {
+      box.style.left = Math.max(0, Math.min(innerWidth - r.width, m.clientX - dx)) + 'px';
+      box.style.top = Math.max(0, Math.min(innerHeight - r.height, m.clientY - dy)) + 'px';
+    };
+    head.onpointerup = head.onpointercancel = () => { head.onpointermove = null; };
+  };
+  draw();
+})();
+</script>
 </body>
 </html>
